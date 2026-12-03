@@ -25,3 +25,7 @@
 - upload wireframe ke github
 - upload mockup ke github
 - Update requirement struktur halaman
+## 2.6 - 2026-12-03
+- update logo
+- update login
+- update asset image

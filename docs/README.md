@@ -126,7 +126,7 @@ Tidak diperlukan instalasi package atau database.
 - [Site Structure](docs/sitemap.md) – struktur navigasi dan flowchart yang tersedia saat ini. Dokumen ini masih perlu disesuaikan dengan struktur website terbaru.
 - [Testing Checklist](docs/testing.md) – daftar pemeriksaan fitur dan tampilan.
 - [Changelog](docs/CHANGELOG.md) – riwayat perubahan proyek.
-- [Asset/Images](/images) – Kumpulan Dokumentasi dan Asset untuk kebutuhan proyek
+- [assets/Images](/images) – Kumpulan Dokumentasi dan assets untuk kebutuhan proyek
 
 ## Tim Pengembang
 

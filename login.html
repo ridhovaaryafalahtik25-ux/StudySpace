@@ -5,45 +5,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk · StudySpace</title>
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"> 
+  <link rel="icon" type="image/svg+xml" href="assetss/images/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body data-page="login">
   <section class="view active login-page" id="login">
     <div class="login-card">
-      <div class="login-art" aria-hidden="true"><span class="art-deco"></span><span class="art-icon"><svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-            focusable="false">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-          </svg></span><strong>StudySpace</strong><span>Belajar lebih terarah, raih hasil lebih baik.</span></div>
-      <div class="login-forms">
-        <!-- Form Masuk -->
-        <form class="login-form" id="loginForm" novalidate>
+      <div class="login-art" aria-hidden="true">
+        <img class="login-img" src="assetss/images/illus-login.svg" alt="">
+        <strong>StudySpace</strong>
+        <span>Belajar lebih terarah, raih hasil lebih baik.</span>
+      </div>
+
+      <div class="auth-wrap">
+        <!-- MASUK -->
+        <form class="login-form" id="loginForm" data-mode="login">
           <h1>Masuk</h1>
-          <p class="form-sub">Masuk dengan akun yang sudah kamu daftarkan.</p>
-          <p class="form-msg" id="loginMsg" role="alert" hidden></p>
-          <label>Username<input type="text" id="loginUser" required autocomplete="username"></label>
-          <label>Kata sandi<span class="pw-wrap"><input type="password" id="loginPass" required autocomplete="current-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>Kata sandi<input type="password" name="password" required autocomplete="current-password"></label>
+          <a class="forgot" href="#lupa">Lupa kata sandi?</a>
+          <p class="form-msg" role="alert"></p>
           <button class="btn" type="submit">Masuk</button>
           <hr class="divider">
-          <p class="signup">Belum punya akun? <a href="#daftar" data-switch="register">Daftar</a></p>
+          <div class="social">
+            <button type="button" data-social aria-label="Masuk dengan Google">G</button>
+            <button type="button" data-social aria-label="Masuk dengan Facebook">f</button>
+            <button type="button" data-social aria-label="Masuk dengan Apple">A</button>
+          </div>
+          <p class="signup">Belum punya akun? <a href="#daftar">Daftar</a></p>
         </form>
 
-        <!-- Form Daftar -->
-        <form class="login-form" id="registerForm" novalidate hidden>
+        <!-- DAFTAR -->
+        <form class="login-form" id="registerForm" data-mode="register" hidden>
           <h1>Daftar</h1>
-          <p class="form-sub">Buat akun dulu sebelum bisa masuk.</p>
-          <p class="form-msg" id="registerMsg" role="alert" hidden></p>
-          <label>Nama lengkap<input type="text" id="regName" required maxlength="40" autocomplete="name"></label>
-          <label>Username<input type="text" id="regUser" required minlength="3" maxlength="20" autocomplete="username"></label>
-          <label>Kata sandi<span class="pw-wrap"><input type="password" id="regPass" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
-          <label>Ulangi kata sandi<span class="pw-wrap"><input type="password" id="regPass2" required autocomplete="new-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
+          <label>Nama<input type="text" name="name" required maxlength="40" autocomplete="name"></label>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>Kata sandi<input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+          <label>Ulangi kata sandi<input type="password" name="confirm" required minlength="6" autocomplete="new-password"></label>
+          <p class="form-msg" role="alert"></p>
           <button class="btn" type="submit">Buat akun</button>
-          <hr class="divider">
-          <p class="signup">Sudah punya akun? <a href="#masuk" data-switch="login">Masuk</a></p>
+          <p class="signup">Sudah punya akun? <a href="#masuk">Masuk</a></p>
+        </form>
+
+        <!-- LUPA KATA SANDI -->
+        <form class="login-form" id="resetForm" data-mode="reset" hidden>
+          <h1>Atur ulang kata sandi</h1>
+          <p class="auth-note">Masukkan email akunmu dan kata sandi baru.</p>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>Kata sandi baru<input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn" type="submit">Simpan kata sandi</button>
+          <p class="signup"><a href="#masuk">← Kembali ke halaman masuk</a></p>
         </form>
       </div>
     </div>

@@ -1,3 +1,4 @@
+
 /* =========================================================
    StudySpace — versi sederhana
    Tanpa animasi, tanpa efek gerak, tanpa shadow & gradient dekoratif.
@@ -72,21 +73,22 @@ input {
   border-bottom: 1px solid var(--line)
 }
 
+
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-flex;       /* Membuat logo dan teks sejajar menyamping */
+  align-items: center;        /* Menyejajarkan posisi tengah secara vertikal */
+  gap: 10px;                  /* Memberi jarak antara ikon logo dan teks */
+  text-decoration: none;
   font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--navy)
+  font-size: 1.2rem;
+  color: inherit;
 }
 
-.logo::before {
-  content: "";
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--green)
+.logo img {
+  width: 28px;                /* Atur lebar logo agar pas di navbar */
+  height: 28px;               /* Atur tinggi logo */
+  object-fit: contain;        /* Menjaga proporsi gambar agar tidak gepeng */
+  display: block;
 }
 
 .search {
@@ -138,10 +140,6 @@ input {
   border-radius: 12px;
   background: var(--card);
   color: var(--navy)
-}
-
-.logo + .avatar-btn {
-  margin-left: auto
 }
 
 .avatar-btn svg {
@@ -1136,12 +1134,7 @@ a.res:hover {
 .login-page {
   min-height: 100vh;
   padding: 28px;
-  background-color: var(--bg);
-  /* pola titik + garis diagonal halus di latar halaman */
-  background-image:
-    radial-gradient(rgba(13, 138, 99, .16) 1.4px, transparent 1.6px),
-    repeating-linear-gradient(135deg, rgba(29, 127, 184, .05) 0 2px, transparent 2px 22px);
-  background-size: 22px 22px, auto
+  background: var(--bg)
 }
 
 .view.active.login-page {
@@ -1169,34 +1162,7 @@ a.res:hover {
   padding: 40px;
   border-radius: var(--radius);
   background: var(--navy);
-  color: #fff;
-  position: relative;
-  overflow: hidden;
-  /* pola grid titik + kotak garis di panel biru */
-  background-image:
-    radial-gradient(rgba(255, 255, 255, .14) 1.3px, transparent 1.5px),
-    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
-  background-size: 18px 18px, 54px 54px, 54px 54px
-}
-
-.login-art > * {
-  position: relative;
-  z-index: 1
-}
-
-/* hiasan lingkaran & cincin dekoratif (statis) */
-.login-art .art-deco {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 88% 12%, rgba(13, 138, 99, .55) 0 70px, transparent 71px),
-    radial-gradient(circle at 88% 12%, transparent 0 100px, rgba(255, 255, 255, .12) 101px 103px, transparent 104px),
-    radial-gradient(circle at 88% 12%, transparent 0 135px, rgba(56, 189, 248, .18) 136px 138px, transparent 139px),
-    radial-gradient(circle at 8% 78%, rgba(29, 127, 184, .35) 0 46px, transparent 47px),
-    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .08) 0 22px, transparent 23px)
+  color: #fff
 }
 
 .art-icon {
@@ -1222,45 +1188,6 @@ a.res:hover {
 .login-art span:last-child {
   max-width: 28ch;
   color: #d3deea
-}
-
-.login-forms {
-  display: flex;
-  align-items: center;
-  position: relative;
-  border-radius: var(--radius);
-  background:
-    radial-gradient(circle at 100% 0, var(--green-soft) 0 60px, transparent 61px),
-    radial-gradient(circle at 0 100%, var(--blue-soft) 0 48px, transparent 49px)
-}
-
-.login-form[hidden] {
-  display: none
-}
-
-.form-sub {
-  margin-top: -14px;
-  color: var(--muted);
-  font-size: .95rem
-}
-
-.form-msg {
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  font-size: .9rem;
-  font-weight: 600
-}
-
-.form-msg.error {
-  background: #fbeaea;
-  border: 1px solid #efc4c5;
-  color: var(--danger)
-}
-
-.form-msg.success {
-  background: var(--green-soft);
-  border: 1px solid #b9e0d1;
-  color: var(--green)
 }
 
 .login-form {
@@ -1294,46 +1221,6 @@ a.res:hover {
   border-radius: var(--radius-sm);
   background: #fff;
   font-weight: 400
-}
-
-.pw-wrap {
-  position: relative;
-  display: block
-}
-
-.pw-wrap input {
-  width: 100%;
-  padding-right: 46px
-}
-
-.pw-toggle {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  cursor: pointer
-}
-
-.pw-toggle:hover {
-  background: var(--blue-soft);
-  color: var(--navy)
-}
-
-.pw-toggle svg {
-  width: 20px;
-  height: 20px
-}
-
-.pw-toggle svg[hidden] {
-  display: none
 }
 
 .login-form input:focus {
@@ -2215,4 +2102,174 @@ a.res:hover {
   .plan-fields {
     grid-template-columns: 1fr 1fr;
   }
+}
+/* =====================================================
+   Revisi 2.6 · gambar, Tentang Kami di topbar, auth, artikel
+   ===================================================== */
+
+/* ---------- Topbar: Tentang Kami + Pengaturan ---------- */
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search + .top-actions { margin-left: 0; }
+.avatar-btn[aria-current="page"] {
+  background: var(--green-soft);
+  border-color: #cfe6dc;
+  color: var(--green);
+}
+
+/* ---------- Beranda: cover bergambar ---------- */
+.cover {
+  background: var(--green) url("../images/illus-cover.svg") center / cover no-repeat;
+}
+
+/* ---------- Panduan: kartu dengan gambar ---------- */
+.guide { padding: 16px 16px 24px; gap: 12px; }
+.guide h2, .guide p { padding: 0 8px; }
+.guide .more { margin: 10px 0 0 8px; }
+.guide .g-img,
+.res .r-img,
+.related-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--green-soft);
+}
+
+/* ---------- Sumber belajar: kartu dengan gambar ---------- */
+.res { padding: 16px 16px 22px; }
+.res .tag { margin-top: 6px; }
+.res h2, .res p, .res .go, .res .tag, .res .r-src { margin-left: 8px; margin-right: 8px; }
+.res .r-src { font-size: .8rem; color: var(--muted); margin-top: -4px; }
+
+/* ---------- Artikel ---------- */
+.article { max-width: 820px; }
+.a-hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 26px;
+  background: var(--green-soft);
+}
+.a-tag {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: .8rem;
+  font-weight: 700;
+}
+.a-title {
+  margin: 12px 0 14px;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--navy);
+}
+.article .a-lead {
+  font-size: 1.12rem;
+  color: var(--navy);
+  padding-left: 16px;
+  border-left: 4px solid var(--emerald);
+  margin-bottom: 28px;
+}
+.article h2 {
+  margin: 30px 0 10px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.article ul {
+  margin: 0 0 20px;
+  padding-left: 22px;
+  max-width: 70ch;
+  color: #2a4058;
+  line-height: 1.8;
+}
+.article li + li { margin-top: 4px; }
+.article .a-cta {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 12px 28px;
+}
+.related { margin-top: 44px; padding-top: 8px; border-top: 1px solid var(--line); }
+.related-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+.related-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.related-list a:hover { background: var(--green-soft); }
+
+/* ---------- Tentang Kami: gambar & tim ---------- */
+.row .img {
+  width: 300px;
+  height: 190px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+}
+.row.sdg .img { width: 300px; height: 190px; background: none; }
+.row .img img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.team-scroll {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  overflow: visible;
+  padding: 0;
+}
+.member { width: auto; height: auto; padding: 28px 12px 24px; text-align: center; }
+.member .pic {
+  width: 96px;
+  height: 96px;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.member .pic.c1 { background: var(--green-soft); color: var(--green); }
+.member .pic.c2 { background: var(--blue-soft); color: #115c87; }
+.member .pic.c3 { background: #e6ebf3; color: var(--navy); }
+.member b { font-size: 1.02rem; line-height: 1.3; }
+
+/* ---------- Masuk / Daftar ---------- */
+.login-form[hidden] { display: none; }
+.auth-wrap { display: flex; align-items: center; }
+.login-img { width: 100%; max-width: 380px; margin: auto; display: block; }
+.login-art { align-items: flex-start; }
+.login-form h1 { font-size: 2rem; }
+.auth-note { color: var(--muted); margin-top: -6px; }
+.form-msg { min-height: 1.3em; font-size: .9rem; font-weight: 600; color: var(--danger); margin: 0; }
+.form-msg.ok { color: var(--emerald); }
+.login-form input:focus-visible { outline: 3px solid var(--sky); outline-offset: 1px; }
+
+@media (max-width: 760px) {
+  .row .img, .row.sdg .img { width: 100%; height: auto; aspect-ratio: 5 / 3; }
+  .team-scroll { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .member { padding: 22px 8px 18px; }
+  .login-img { max-width: 240px; }
+  .login-art { align-items: center; text-align: center; }
+  .top-actions { gap: 8px; }
+  .avatar-btn { width: 40px; height: 40px; }
+  .article .a-cta { display: flex; justify-content: center; }
 }

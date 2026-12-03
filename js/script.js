@@ -13,83 +13,75 @@ else if (isAuth() && page === 'login') location.replace('index.html');
 
 if ($('userName')) $('userName').textContent = getUser() || 'Nama';
 
-/* ---------- Akun: Daftar & Masuk (demo, disimpan di browser) ---------- */
+/* ---------- Masuk, Daftar, Lupa kata sandi (demo, disimpan di browser) ----------
+   Akun disimpan di localStorage (key: ss_accounts). Ini simulasi front-end:
+   kata sandi hanya di-hash sederhana dan TIDAK aman untuk produksi. */
 const ACC_KEY = 'ss_accounts';
-const getAccounts = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY)) || {}; } catch (e) { return {}; } };
-const saveAccounts = a => { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} };
-// Kata sandi tidak disimpan apa adanya, tapi di-hash (SHA-256 bila tersedia)
-const hashPass = async (user, pass) => {
-  const text = user + ':' + pass + ':studyspace';
-  if (window.crypto && crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  let h = 5381; for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
-  return 'd' + h.toString(16);
-};
-const showMsg = (el, text, type = 'error') => { el.textContent = text; el.className = 'form-msg ' + type; el.hidden = false; };
-
-// Tombol tampilkan/sembunyikan kata sandi
-document.querySelectorAll('.pw-toggle').forEach(btn => btn.addEventListener('click', () => {
-  const input = btn.parentElement.querySelector('input');
-  const show = input.type === 'password';
-  input.type = show ? 'text' : 'password';
-  btn.setAttribute('aria-pressed', show);
-  btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-  btn.querySelector('.i-show').hidden = show;
-  btn.querySelector('.i-hide').hidden = !show;
-}));
+const hashPw = str => { let h = 5381; for (const ch of String(str)) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+const getAccs = () => { try { const a = JSON.parse(localStorage.getItem(ACC_KEY)); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch (e) { return {}; } };
+const putAccs = a => { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} };
+const setEmail = v => { try { v ? localStorage.setItem('ss_email', v) : localStorage.removeItem('ss_email'); } catch (e) {} };
+const getEmail = () => { try { return localStorage.getItem('ss_email') || ''; } catch (e) { return ''; } };
 
 if ($('loginForm')) {
-  const loginForm = $('loginForm'), regForm = $('registerForm');
-  const showForm = mode => {
-    const reg = mode === 'register';
-    regForm.hidden = !reg; loginForm.hidden = reg;
-    $('loginMsg').hidden = true; $('registerMsg').hidden = true;
-    (reg ? $('regName') : $('loginUser')).focus();
+  const forms = { masuk: $('loginForm'), daftar: $('registerForm'), lupa: $('resetForm') };
+  const titles = { masuk: 'Masuk', daftar: 'Daftar', lupa: 'Atur ulang kata sandi' };
+  const say = (form, text, ok) => { const m = form.querySelector('.form-msg'); m.textContent = text; m.classList.toggle('ok', !!ok); };
+  const showMode = () => {
+    const key = forms[location.hash.slice(1)] ? location.hash.slice(1) : 'masuk';
+    Object.entries(forms).forEach(([k, f]) => { f.hidden = k !== key; });
+    document.title = titles[key] + ' · StudySpace';
+    const first = forms[key].querySelector('input');
+    if (first && !(window.__keepMsg)) { Object.values(forms).forEach(f => say(f, '')); }
+    window.__keepMsg = false;
+    if (first) first.focus({ preventScroll: true });
   };
-  document.querySelectorAll('[data-switch]').forEach(a =>
-    a.addEventListener('click', e => { e.preventDefault(); showForm(a.dataset.switch); }));
-  if (location.hash === '#daftar') showForm('register');
+  window.addEventListener('hashchange', showMode);
+  showMode();
 
-  // Daftar akun baru
-  regForm.addEventListener('submit', async e => {
+  const normEmail = v => v.trim().toLowerCase();
+  const enter = (email, name) => { setUser(name); setEmail(email); location.href = 'index.html'; };
+
+  // Masuk
+  forms.masuk.addEventListener('submit', e => {
     e.preventDefault();
-    const msg = $('registerMsg');
-    const name = $('regName').value.trim();
-    const user = $('regUser').value.trim().toLowerCase();
-    const pass = $('regPass').value, pass2 = $('regPass2').value;
-    if (!name || !user || !pass) return showMsg(msg, 'Semua kolom wajib diisi.');
-    if (!/^[a-z0-9_.]{3,20}$/.test(user)) return showMsg(msg, 'Username 3–20 karakter: huruf, angka, titik, atau garis bawah.');
-    if (pass.length < 6) return showMsg(msg, 'Kata sandi minimal 6 karakter.');
-    if (pass !== pass2) return showMsg(msg, 'Konfirmasi kata sandi tidak sama.');
-    const acc = getAccounts();
-    if (acc[user]) return showMsg(msg, 'Username sudah dipakai. Pilih username lain.');
-    acc[user] = { name, hash: await hashPass(user, pass) };
-    saveAccounts(acc);
-    regForm.reset();
-    showForm('login');
-    $('loginUser').value = user;
-    $('loginPass').focus();
-    showMsg($('loginMsg'), 'Akun berhasil dibuat. Silakan masuk.', 'success');
+    const f = e.target, email = normEmail(f.email.value), acc = getAccs()[email];
+    if (!acc) return say(f, 'Akun dengan email ini belum terdaftar. Silakan daftar dulu.');
+    if (acc.pw !== hashPw(f.password.value)) return say(f, 'Kata sandi salah. Coba lagi atau atur ulang kata sandi.');
+    enter(email, acc.name);
   });
 
-  // Masuk: hanya bisa jika akun terdaftar & kata sandi benar
-  loginForm.addEventListener('submit', async e => {
+  // Daftar
+  forms.daftar.addEventListener('submit', e => {
     e.preventDefault();
-    const msg = $('loginMsg');
-    const user = $('loginUser').value.trim().toLowerCase();
-    const pass = $('loginPass').value;
-    if (!user || !pass) return showMsg(msg, 'Username dan kata sandi wajib diisi.');
-    const acc = getAccounts()[user];
-    if (!acc) return showMsg(msg, 'Akun belum terdaftar. Silakan daftar terlebih dahulu.');
-    if (acc.hash !== await hashPass(user, pass)) {
-      $('loginPass').value = '';
-      return showMsg(msg, 'Username atau kata sandi salah.');
-    }
-    setUser(acc.name);
-    location.href = 'index.html';
+    const f = e.target, email = normEmail(f.email.value), name = f.name.value.trim().replace(/\s+/g, ' ').replace(/(^|\s)\S/g, ch => ch.toUpperCase());
+    const accs = getAccs();
+    if (!name) return say(f, 'Nama tidak boleh kosong.');
+    if (accs[email]) return say(f, 'Email ini sudah terdaftar. Silakan masuk.');
+    if (f.password.value.length < 6) return say(f, 'Kata sandi minimal 6 karakter.');
+    if (f.password.value !== f.confirm.value) return say(f, 'Kata sandi dan pengulangannya tidak sama.');
+    accs[email] = { name, pw: hashPw(f.password.value) };
+    putAccs(accs);
+    enter(email, name);
   });
+
+  // Lupa kata sandi
+  forms.lupa.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, email = normEmail(f.email.value), accs = getAccs();
+    if (!accs[email]) return say(f, 'Email ini belum terdaftar.');
+    if (f.password.value.length < 6) return say(f, 'Kata sandi minimal 6 karakter.');
+    accs[email].pw = hashPw(f.password.value);
+    putAccs(accs);
+    f.reset();
+    window.__keepMsg = true;
+    location.hash = '#masuk';
+    say(forms.masuk, 'Kata sandi berhasil diperbarui. Silakan masuk.', true);
+  });
+
+  // Masuk dengan akun sosial belum tersedia di versi demo
+  document.querySelectorAll('[data-social]').forEach(btn => btn.addEventListener('click', () =>
+    say(forms.masuk, 'Masuk dengan akun sosial belum tersedia. Gunakan email dan kata sandi.')));
 }
 
 /* ---------- Statistik & Study Streak ----------
@@ -502,48 +494,211 @@ if ($('plannerGrid')) {
   drawAll();
 }
 
-/* ---------- Tips & Panduan ---------- */
-const ICON = {
-  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
-  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/>'
-};
-const svgIcon = n => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
-const guideIcons = ['book', 'clock', 'note', 'target', 'zap', 'heart'];
-const lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+/* ---------- Konten: Panduan Belajar & Artikel ----------
+   Satu daftar dipakai bersama oleh panduan.html, sumber.html, dan artikel.html.
+   kind 'panduan' = kartu di Panduan Belajar; kind 'sumber' = kartu Artikel di Sumber Belajar. */
+const ARTICLES = [
+  /* ===== Panduan Belajar ===== */
+  {
+    id: 'mulai-belajar', kind: 'panduan', tag: 'Panduan', img: 'guide-mulai', title: 'Mulai Belajar',
+    summary: 'Bingung harus mulai dari mana? Tentukan tujuan kecil, siapkan tempat, lalu mulai dari sesi singkat.',
+    lead: 'Bagian tersulit dari belajar sering kali adalah memulainya. Kabar baiknya, kamu tidak perlu menunggu waktu luang yang panjang atau suasana hati yang sempurna.',
+    sections: [
+      { h: 'Tentukan satu tujuan kecil', p: ['Alih-alih berniat “belajar Matematika”, tulis tujuan yang bisa selesai hari ini, misalnya “mengerjakan 5 soal turunan”. Tujuan yang jelas membuatmu tahu kapan sesi boleh berhenti.'] },
+      { h: 'Siapkan tempat dan alat', ul: ['Pilih meja yang rapi dengan cahaya cukup.', 'Siapkan buku, alat tulis, dan air minum sebelum mulai.', 'Jauhkan ponsel atau aktifkan mode jangan ganggu.'] },
+      { h: 'Mulai dari sesi pendek', p: ['Jika masih sulit mulai, janjikan pada dirimu hanya 10 menit. Setelah berjalan, biasanya lebih mudah untuk lanjut. Pakai Timer StudySpace supaya durasinya jelas.'] },
+      { h: 'Tutup dengan catatan singkat', p: ['Akhiri sesi dengan menulis satu atau dua kalimat tentang apa yang sudah dipelajari dan apa yang akan dilanjutkan besok.'] }
+    ],
+    cta: { href: 'timer.html', label: 'Mulai Timer' }
+  },
+  {
+    id: 'mengatur-waktu', kind: 'panduan', tag: 'Panduan', img: 'guide-waktu', title: 'Mengatur Waktu',
+    summary: 'Susun prioritas, bagi hari ke dalam blok waktu, dan sisakan ruang cadangan agar jadwalmu realistis.',
+    lead: 'Waktu belajar yang baik bukan soal berapa lama, melainkan seberapa terarah. Jadwal yang realistis lebih mudah dijalani daripada jadwal yang terlalu padat.',
+    sections: [
+      { h: 'Mulai dari prioritas', p: ['Tulis semua tugas, lalu urutkan berdasarkan tenggat dan tingkat kesulitan. Kerjakan yang paling penting dan paling berat saat energimu masih penuh.'] },
+      { h: 'Gunakan blok waktu', p: ['Alokasikan blok 45 sampai 90 menit untuk satu mata pelajaran, lalu catat di Planner. Satu blok untuk satu fokus lebih efektif daripada berpindah-pindah.'] },
+      { h: 'Sisakan ruang cadangan', p: ['Tugas sering memakan waktu lebih lama dari perkiraan. Jangan isi seluruh harimu; beri jeda agar jadwal tidak langsung berantakan kalau ada yang meleset.'] },
+      { h: 'Atur ritme fokus dan istirahat', p: ['Teknik Pomodoro memecah belajar menjadi sesi 25 menit dengan istirahat 5 menit. Kamu bisa menyesuaikan durasinya di halaman Timer.'] }
+    ],
+    cta: { href: 'planner.html', label: 'Buka Planner' }
+  },
+  {
+    id: 'membuat-catatan', kind: 'panduan', tag: 'Panduan', img: 'guide-catatan', title: 'Membuat Catatan',
+    summary: 'Catat dengan kata-katamu sendiri dan tinjau ulang agar catatan benar-benar membantu saat belajar.',
+    lead: 'Catatan yang bagus bukan salinan buku. Catatan yang bagus membantumu mengingat dan memahami materi saat dibaca kembali.',
+    sections: [
+      { h: 'Tulis dengan kata sendiri', p: ['Menyalin kata per kata mudah, tetapi tidak banyak melatih pemahaman. Merangkum dengan bahasamu sendiri memaksamu benar-benar mengerti isi materinya.'] },
+      { h: 'Coba metode Cornell', p: ['Bagi halaman menjadi tiga bagian: kolom sempit di kiri untuk kata kunci atau pertanyaan, kolom lebar di kanan untuk catatan, dan ruang di bawah untuk ringkasan singkat.'] },
+      { h: 'Tinjau dalam 24 jam', p: ['Baca ulang catatanmu keesokan harinya, lalu tutup dan coba ingat isinya. Tinjauan singkat seperti ini membantu mengurangi lupa.'] },
+      { h: 'Rapikan secara berkala', p: ['Tandai bagian yang belum kamu pahami dan beri tanda tanya. Bagian itulah yang perlu dipelajari lagi, atau ditanyakan ke guru dan teman.'] }
+    ],
+    cta: { href: 'timer.html', label: 'Mulai sesi belajar' }
+  },
+  {
+    id: 'persiapan-ujian', kind: 'panduan', tag: 'Panduan', img: 'guide-ujian', title: 'Persiapan Ujian',
+    summary: 'Mulai lebih awal, perbanyak latihan soal, dan jaga kondisi tubuh supaya siap saat hari ujian tiba.',
+    lead: 'Persiapan ujian yang baik dimulai jauh sebelum hari ujian. Dengan rencana yang jelas, kamu tidak perlu panik di malam sebelumnya.',
+    sections: [
+      { h: 'Mulai lebih awal dan bagi per topik', p: ['Buat daftar semua topik yang diujikan, lalu bagi ke beberapa hari atau minggu. Masukkan jadwalnya ke Planner agar tidak terlupa.'] },
+      { h: 'Perbanyak latihan soal', p: ['Menguji diri sendiri terbukti lebih bermanfaat daripada hanya membaca ulang. Kerjakan soal tanpa melihat catatan, baru periksa jawabannya.'] },
+      { h: 'Simulasikan kondisi ujian', p: ['Sesekali kerjakan soal dengan batas waktu seperti ujian sungguhan. Cara ini melatih ketepatan mengatur waktu dan mengurangi gugup.'] },
+      { h: 'Jaga tubuh dan pikiran', ul: ['Tidur cukup, terutama beberapa malam terakhir.', 'Makan teratur dan minum air putih.', 'Sehari sebelum ujian, cukup tinjau ringan, jangan memaksakan materi baru.'] }
+    ],
+    cta: { href: 'planner.html', label: 'Susun jadwal ujian' }
+  },
+  {
+    id: 'fokus-konsentrasi', kind: 'panduan', tag: 'Panduan', img: 'guide-fokus', title: 'Fokus dan Konsentrasi',
+    summary: 'Kurangi gangguan, kerjakan satu hal sekali waktu, dan atur sesi belajar agar fokus lebih tahan lama.',
+    lead: 'Fokus bisa dilatih. Kuncinya adalah mengurangi gangguan dan memberi otakmu satu tugas jelas untuk dikerjakan dalam satu waktu.',
+    sections: [
+      { h: 'Satu hal sekali waktu', p: ['Berpindah-pindah antar tugas membuat kita lebih lambat dan lebih mudah lelah. Selesaikan satu tugas, baru lanjut ke yang berikutnya.'] },
+      { h: 'Singkirkan gangguan', ul: ['Matikan notifikasi yang tidak penting.', 'Taruh ponsel di tempat yang tidak terlihat.', 'Tutup tab dan aplikasi yang tidak kamu perlukan.'] },
+      { h: 'Belajar dalam sesi, istirahat sungguhan', p: ['Gunakan Timer untuk sesi fokus yang singkat. Saat istirahat, berdiri, minum, atau tarik napas dalam. Hindari media sosial yang mudah memanjang.'] },
+      { h: 'Rawat energimu', p: ['Tidur yang cukup, makan teratur, dan bergerak ringan membantu otak tetap siap berkonsentrasi.'] }
+    ],
+    cta: { href: 'timer.html', label: 'Mulai Timer' }
+  },
+  {
+    id: 'menjaga-motivasi', kind: 'panduan', tag: 'Panduan', img: 'guide-motivasi', title: 'Menjaga Motivasi',
+    summary: 'Pecah target besar, rayakan kemajuan kecil, dan maklumi hari yang buruk agar semangat tetap terjaga.',
+    lead: 'Semangat belajar memang naik turun, dan itu wajar. Yang penting adalah punya cara untuk kembali ketika semangat sedang turun.',
+    sections: [
+      { h: 'Pecah target besar', p: ['Target besar terasa menakutkan. Pecah menjadi langkah kecil yang bisa diselesaikan dalam satu sesi, sehingga kamu sering merasakan kemajuan.'] },
+      { h: 'Lihat kemajuanmu', p: ['Streak dan grafik fokus di Beranda StudySpace membantumu melihat seberapa jauh kamu sudah melangkah. Kemajuan yang terlihat memberi dorongan untuk lanjut.'] },
+      { h: 'Beri hadiah kecil', p: ['Setelah menyelesaikan target, beri dirimu hadiah sederhana: camilan favorit, jalan sore, atau satu episode serial.'] },
+      { h: 'Belajar bersama', p: ['Diskusi dengan teman atau menjelaskan materi kepada orang lain membuat belajar lebih menyenangkan, sekaligus menunjukkan bagian mana yang belum kamu kuasai.'] },
+      { h: 'Maklumi hari yang buruk', p: ['Kalau ada hari yang terlewat, tidak apa-apa. Mulai lagi besok dengan sesi singkat. Streak bisa dibangun kembali.'] }
+    ],
+    cta: { href: 'index.html', label: 'Lihat progres di Beranda' }
+  },
+
+  /* ===== Artikel (Sumber Belajar) ===== */
+  {
+    id: 'active-recall', kind: 'sumber', tag: 'Teknik Belajar', img: 'artikel-recall', title: 'Active Recall: Menguji Ingatan, Bukan Sekadar Membaca Ulang',
+    summary: 'Belajar dengan mengingat tanpa melihat catatan, teknik yang dinilai bermanfaat tinggi dalam tinjauan Dunlosky dkk. (2013).',
+    lead: 'Membaca ulang terasa produktif karena materinya terasa akrab. Namun akrab belum tentu paham. Active recall membalik caranya: kamu menutup buku dan mencoba mengingat.',
+    sections: [
+      { h: 'Apa itu active recall?', p: ['Active recall adalah kebiasaan menarik informasi dari ingatan tanpa melihat sumbernya. Dalam penelitian, teknik ini dikenal juga sebagai practice testing atau retrieval practice.'] },
+      { h: 'Mengapa efektif?', p: ['Tinjauan Dunlosky dkk. (2013) menilai practice testing bermanfaat tinggi karena efektif untuk berbagai usia dan jenis materi, sedangkan membaca ulang dan menandai teks dinilai kurang bermanfaat. Usaha untuk mengingat justru memperkuat ingatan, jadi terasa sedikit sulit itu wajar.'] },
+      { h: 'Cara melakukannya', ul: ['Setelah membaca satu bagian, tutup buku lalu tulis semua yang kamu ingat.', 'Ubah judul dan subjudul menjadi pertanyaan, lalu jawab tanpa melihat catatan.', 'Buat kartu tanya-jawab (flashcard) untuk istilah dan rumus.', 'Kerjakan soal latihan sebelum membuka kunci jawaban.'] },
+      { h: 'Setelah mencoba', p: ['Periksa jawabanmu, tandai bagian yang salah atau terlupa, lalu ulangi bagian itu. Bagian yang banyak terlupa bukan kegagalan, melainkan petunjuk apa yang perlu dipelajari lagi.'] }
+    ],
+    cta: { href: 'timer.html', label: 'Mulai sesi dengan Timer' }
+  },
+  {
+    id: 'spaced-repetition', kind: 'sumber', tag: 'Teknik Belajar', img: 'artikel-spaced', title: 'Spaced Repetition: Mengulang di Waktu yang Tepat',
+    summary: 'Sebarkan sesi belajar dalam beberapa hari agar ingatan bertahan lebih lama dibanding belajar sekaligus.',
+    lead: 'Belajar semalam suntuk mungkin cukup untuk ujian besok, tetapi materinya cepat hilang. Spaced repetition mengatasinya dengan mengulang materi pada jarak waktu yang makin lebar.',
+    sections: [
+      { h: 'Kurva lupa', p: ['Hermann Ebbinghaus menemukan bahwa ingatan menurun cepat bila tidak diulang. Setiap kali materi diulang, penurunannya menjadi lebih lambat, sehingga kamu bisa menunggu lebih lama sebelum pengulangan berikutnya.'] },
+      { h: 'Mengapa disebar, bukan dikebut?', p: ['Dalam tinjauan Dunlosky dkk. (2013), distributed practice atau belajar yang disebar masuk kelompok teknik dengan manfaat tinggi. Total waktu belajar boleh sama, tetapi hasilnya lebih awet bila dibagi ke beberapa hari.'] },
+      { h: 'Contoh jadwal pengulangan', ul: ['Hari 1: pelajari materi baru.', 'Hari 2: ulangi singkat.', 'Hari 4 atau 5: ulangi lagi.', 'Sekitar 1 sampai 2 minggu kemudian: ulangi sekali lagi.'] },
+      { h: 'Sesuaikan dengan jadwalmu', p: ['Contoh di atas hanyalah patokan. Hitung mundur dari tanggal ujianmu, lalu masukkan sesi pengulangan sebagai jadwal di Planner supaya tidak terlewat.'] }
+    ],
+    cta: { href: 'planner.html', label: 'Jadwalkan pengulangan' }
+  },
+  {
+    id: 'teknik-pomodoro', kind: 'sumber', tag: 'Manajemen Waktu', img: 'artikel-pomodoro', title: 'Teknik Pomodoro dan Cara Menyesuaikannya',
+    summary: 'Belajar dalam blok 25 menit dengan istirahat singkat. Kenali cara kerjanya dan sesuaikan dengan kebutuhanmu.',
+    lead: 'Pomodoro adalah cara sederhana untuk memulai dan menjaga ritme belajar. Namun tidak ada satu pola yang cocok untuk semua orang.',
+    sections: [
+      { h: 'Cara kerjanya', p: ['Belajar fokus selama 25 menit, lalu istirahat 5 menit. Setelah empat sesi, ambil istirahat yang lebih panjang, sekitar 15 sampai 30 menit.'] },
+      { h: 'Bukti ilmiahnya beragam', p: ['Hasil penelitian belum seragam. Sebuah studi pada mahasiswa menemukan istirahat terjadwal memberi manfaat pada suasana hati dan tampak lebih efisien dibanding istirahat yang diatur sendiri. Studi lain justru menemukan kelelahan naik dan motivasi turun lebih cepat, walaupun hasil akhirnya tidak berbeda.'] },
+      { h: 'Sesuaikan dengan dirimu', ul: ['Tugas ringan atau hafalan: 25 menit fokus dan 5 menit istirahat sudah cukup.', 'Tugas yang butuh konsentrasi dalam: coba 45 sampai 50 menit fokus dan 10 menit istirahat.', 'Ubah durasi sesuai kebutuhan lewat tombol pengaturan di halaman Timer.'] },
+      { h: 'Manfaatkan waktu istirahat', p: ['Berdiri, regangkan badan, minum air, atau tarik napas dalam. Hindari membuka media sosial karena istirahat 5 menit mudah berubah menjadi 30 menit.'] }
+    ],
+    cta: { href: 'timer.html', label: 'Coba Timer Pomodoro' }
+  },
+  {
+    id: 'jadwal-mingguan', kind: 'sumber', tag: 'Perencanaan', img: 'artikel-jadwal', title: 'Menyusun Jadwal Belajar Mingguan yang Realistis',
+    summary: 'Mulai dari kegiatan tetap, isi blok belajar di jam terbaikmu, lalu evaluasi setiap akhir pekan.',
+    lead: 'Jadwal yang terlalu ambisius biasanya ditinggalkan di hari ketiga. Jadwal yang realistis justru lebih mudah dijalani dan terasa memuaskan saat dicentang.',
+    sections: [
+      { h: 'Mulai dari kegiatan tetap', p: ['Masukkan dulu hal yang tidak bisa digeser: jam sekolah atau kuliah, les, makan, dan tidur. Sisa waktu itulah ruang belajarmu.'] },
+      { h: 'Isi blok belajar di jam terbaikmu', p: ['Kenali kapan kamu paling mudah fokus, pagi, sore, atau malam. Taruh materi tersulit di jam itu, dan pekerjaan ringan di waktu lain.'] },
+      { h: 'Beri kategori warna', p: ['Planner StudySpace menyediakan kategori warna agar kamu bisa membedakan jenis kegiatan dengan sekali lihat, misalnya belajar utama dan kegiatan pendukung.'] },
+      { h: 'Evaluasi tiap akhir pekan', p: ['Lihat jadwal mana yang selesai dan mana yang belum. Geser yang tertinggal, kurangi yang terlalu padat, lalu susun minggu berikutnya berdasarkan pengalaman itu.'] }
+    ],
+    cta: { href: 'planner.html', label: 'Buka Planner' }
+  }
+];
+const articleById = id => ARTICLES.find(a => a.id === id);
+const pageOf = a => 'artikel.html?id=' + a.id;
+
+/* ---------- Panduan Belajar ---------- */
 if ($('guideList')) {
-  $('guideList').innerHTML = ['Mulai belajar', 'Mengatur waktu', 'Membuat catatan', 'Persiapan ujian', 'Fokus dan konsentrasi', 'Menjaga motivasi'].map((t, i) =>
-    '<div class="guide"><div class="thumb" aria-hidden="true">' + svgIcon(guideIcons[i]) + '</div><h2>' + t + '</h2><p>' + lorem +
-    ' Lihat selengkapnya…</p><a class="more" href="artikel.html" aria-label="Baca ' + t + '">→</a></div>').join('');
+  $('guideList').innerHTML = ARTICLES.filter(a => a.kind === 'panduan').map(a =>
+    '<div class="guide"><img class="g-img" src="images/' + a.img + '.svg" alt="" loading="lazy">' +
+    '<h2>' + escHtml(a.title) + '</h2><p>' + escHtml(a.summary) + '</p>' +
+    '<a class="more" href="' + pageOf(a) + '" aria-label="Baca panduan ' + escHtml(a.title) + '">Baca panduan →</a></div>').join('');
+}
+
+/* ---------- Halaman Artikel / Detail Panduan ---------- */
+if ($('articleBody')) {
+  const id = new URLSearchParams(location.search).get('id');
+  const a = articleById(id);
+  const back = a && a.kind === 'panduan'
+    ? { href: 'panduan.html', label: '← Kembali ke panduan belajar' }
+    : { href: 'sumber.html', label: '← Kembali ke sumber belajar' };
+  $('backLink').href = back.href; $('backLink').textContent = back.label;
+  // Tandai menu samping sesuai asal artikel
+  document.querySelectorAll('.sidebar a').forEach(l => {
+    if (l.getAttribute('href') === back.href) l.setAttribute('aria-current', 'page');
+  });
+
+  if (!a) {
+    document.title = 'Artikel tidak ditemukan · StudySpace';
+    $('articleBody').innerHTML = '<h1 class="a-title">Artikel tidak ditemukan</h1><p>Halaman yang kamu cari tidak tersedia. Silakan pilih dari daftar panduan atau sumber belajar.</p>';
+  } else {
+    document.title = a.title + ' · StudySpace';
+    const body = a.sections.map(sec =>
+      '<h2>' + escHtml(sec.h) + '</h2>' +
+      (sec.p || []).map(t => '<p>' + escHtml(t) + '</p>').join('') +
+      (sec.ul ? '<ul>' + sec.ul.map(t => '<li>' + escHtml(t) + '</li>').join('') + '</ul>' : '')).join('');
+    const related = ARTICLES.filter(x => x.kind === a.kind && x.id !== a.id).slice(0, 3);
+    $('articleBody').innerHTML =
+      '<img class="a-hero" src="images/' + a.img + '.svg" alt="">' +
+      '<span class="a-tag">' + escHtml(a.tag) + '</span>' +
+      '<h1 class="a-title">' + escHtml(a.title) + '</h1>' +
+      '<p class="a-lead">' + escHtml(a.lead) + '</p>' + body +
+      (a.cta ? '<a class="more a-cta" href="' + a.cta.href + '">' + escHtml(a.cta.label) + ' →</a>' : '') +
+      '<div class="related"><h2>' + (a.kind === 'panduan' ? 'Panduan lainnya' : 'Artikel lainnya') + '</h2><div class="related-list">' +
+      related.map(x => '<a href="' + pageOf(x) + '"><img src="images/' + x.img + '.svg" alt="" loading="lazy"><span>' + escHtml(x.title) + '</span></a>').join('') +
+      '</div></div>';
+  }
 }
 
 /* ---------- Sumber belajar ---------- */
 if ($('resGrid')) {
-  // Semua konten di bawah ini placeholder Lorem Ipsum. Tidak ada link ke situs luar.
-  const lorem2 = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.';
-  const resources = [
-    { t: 'Lorem ipsum dolor sit amet', type: 'Artikel', d: lorem2, internal: true },
-    { t: 'Consectetur adipiscing elit', type: 'Artikel', d: lorem2, internal: true },
-    { t: 'Sed do eiusmod tempor', type: 'Artikel', d: lorem2, internal: true },
-    { t: 'Ut enim ad minim veniam', type: 'Artikel', d: lorem2, internal: true },
-    { t: 'Quis nostrud exercitation', type: 'Kursus', d: lorem2 },
-    { t: 'Duis aute irure dolor', type: 'Kursus', d: lorem2 },
-    { t: 'Excepteur sint occaecat', type: 'Kursus', d: lorem2 },
-    { t: 'Nemo enim ipsam voluptatem', type: 'Jurnal', d: lorem2 }
+  const ext = [
+    { t: 'Learning How to Learn', type: 'Kursus', img: 'sumber-kursus', src: 'Coursera · Barbara Oakley dan Terrence Sejnowski',
+      d: 'Kursus daring tentang cara otak belajar: mode berpikir, memecah materi menjadi potongan kecil, dan menghindari ilusi paham.',
+      url: 'https://www.coursera.org/learn/learning-how-to-learn' },
+    { t: 'Learning How To Learn for Youth', type: 'Kursus', img: 'sumber-kursus', src: 'Coursera · Barbara Oakley',
+      d: 'Versi untuk remaja yang membahas penyebab prokrastinasi, peran tidur dan olahraga bagi ingatan, serta belajar aktif.',
+      url: 'https://www.coursera.org/learn/learning-how-to-learn-youth' },
+    { t: 'Khan Academy Indonesia', type: 'Kursus', img: 'sumber-kursus', src: 'Khan Academy',
+      d: 'Video pelajaran dan latihan soal berbagai mata pelajaran, tersedia dalam bahasa Indonesia.',
+      url: 'https://id.khanacademy.org' },
+    { t: 'Improving Students’ Learning With Effective Learning Techniques', type: 'Jurnal', img: 'sumber-jurnal', src: 'Dunlosky dkk., 2013 · Psychological Science in the Public Interest',
+      d: 'Tinjauan terhadap 10 teknik belajar. Practice testing dan distributed practice dinilai paling bermanfaat.',
+      url: 'https://doi.org/10.1177/1529100612453266' },
+    { t: 'Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention', type: 'Jurnal', img: 'sumber-jurnal', src: 'Roediger dan Karpicke, 2006 · Psychological Science',
+      d: 'Eksperimen yang menunjukkan bahwa menguji diri membantu ingatan jangka panjang lebih baik daripada membaca ulang.',
+      url: 'https://doi.org/10.1111/j.1467-9280.2006.01693.x' }
   ];
+  const resources = ARTICLES.filter(a => a.kind === 'sumber').map(a => ({
+    t: a.title, type: 'Artikel', img: a.img, src: a.tag, d: a.summary, url: pageOf(a), internal: true
+  })).concat(ext);
+
   const render = f => {
-    $('resGrid').innerHTML = resources.filter(r => f === 'all' || r.type === f).map(r => {
-      const inner = '<span class="tag">' + r.type + '</span><h2>' + r.t + '</h2><p>' + r.d + '</p>' +
-        '<span class="go">' + (r.internal ? 'Baca artikel →' : 'Lorem ipsum →') + '</span>';
-      // Artikel membuka halaman contoh internal; lainnya hanya tampilan (bukan link).
-      return r.internal
-        ? '<a class="res t-' + r.type + '" href="artikel.html">' + inner + '</a>'
-        : '<div class="res t-' + r.type + '">' + inner + '</div>';
-    }).join('');
+    $('resGrid').innerHTML = resources.filter(r => f === 'all' || r.type === f).map(r =>
+      '<a class="res t-' + r.type + '" href="' + r.url + '"' + (r.internal ? '' : ' target="_blank" rel="noopener noreferrer"') + '>' +
+        '<img class="r-img" src="images/' + r.img + '.svg" alt="" loading="lazy">' +
+        '<span class="tag">' + r.type + '</span><h2>' + escHtml(r.t) + '</h2>' +
+        '<small class="r-src">' + escHtml(r.src) + '</small><p>' + escHtml(r.d) + '</p>' +
+        '<span class="go">' + (r.internal ? 'Baca artikel →' : 'Buka sumber ↗') + '</span></a>').join('');
   };
   document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
     document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
@@ -566,7 +721,10 @@ if ($('saveName')) {
   $('saveName').onclick = () => {
     const v = $('setName').value.trim();
     if (!v) { $('saveMsg').textContent = 'Nama tidak boleh kosong.'; return; }
-    setUser(v); $('saveMsg').textContent = 'Nama tersimpan.';
+    setUser(v);
+    const accs = getAccs(), em = getEmail();
+    if (em && accs[em]) { accs[em].name = v; putAccs(accs); }
+    $('saveMsg').textContent = 'Nama tersimpan.';
   };
-  $('logoutBtn').onclick = () => { setUser(''); location.href = 'login.html'; };
+  $('logoutBtn').onclick = () => { setUser(''); setEmail(''); location.href = 'login.html'; };
 }
