@@ -26,7 +26,7 @@
           <p class="form-sub">Masuk dengan akun yang sudah kamu daftarkan.</p>
           <p class="form-msg" id="loginMsg" role="alert" hidden></p>
           <label>Username<input type="text" id="loginUser" required autocomplete="username"></label>
-          <label>Kata sandi<input type="password" id="loginPass" required autocomplete="current-password"></label>
+          <label>Kata sandi<span class="pw-wrap"><input type="password" id="loginPass" required autocomplete="current-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
           <button class="btn" type="submit">Masuk</button>
           <hr class="divider">
           <p class="signup">Belum punya akun? <a href="#daftar" data-switch="register">Daftar</a></p>
@@ -39,8 +39,8 @@
           <p class="form-msg" id="registerMsg" role="alert" hidden></p>
           <label>Nama lengkap<input type="text" id="regName" required maxlength="40" autocomplete="name"></label>
           <label>Username<input type="text" id="regUser" required minlength="3" maxlength="20" autocomplete="username"></label>
-          <label>Kata sandi<input type="password" id="regPass" required minlength="6" autocomplete="new-password"></label>
-          <label>Ulangi kata sandi<input type="password" id="regPass2" required autocomplete="new-password"></label>
+          <label>Kata sandi<span class="pw-wrap"><input type="password" id="regPass" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
+          <label>Ulangi kata sandi<span class="pw-wrap"><input type="password" id="regPass2" required autocomplete="new-password"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg class="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
           <button class="btn" type="submit">Buat akun</button>
           <hr class="divider">
           <p class="signup">Sudah punya akun? <a href="#masuk" data-switch="login">Masuk</a></p>

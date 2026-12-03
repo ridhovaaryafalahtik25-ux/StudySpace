@@ -140,6 +140,10 @@ input {
   color: var(--navy)
 }
 
+.logo + .avatar-btn {
+  margin-left: auto
+}
+
 .avatar-btn svg {
   width: 20px;
   height: 20px
@@ -1290,6 +1294,46 @@ a.res:hover {
   border-radius: var(--radius-sm);
   background: #fff;
   font-weight: 400
+}
+
+.pw-wrap {
+  position: relative;
+  display: block
+}
+
+.pw-wrap input {
+  width: 100%;
+  padding-right: 46px
+}
+
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer
+}
+
+.pw-toggle:hover {
+  background: var(--blue-soft);
+  color: var(--navy)
+}
+
+.pw-toggle svg {
+  width: 20px;
+  height: 20px
+}
+
+.pw-toggle svg[hidden] {
+  display: none
 }
 
 .login-form input:focus {

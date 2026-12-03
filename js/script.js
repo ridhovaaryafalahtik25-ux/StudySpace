@@ -29,6 +29,17 @@ const hashPass = async (user, pass) => {
 };
 const showMsg = (el, text, type = 'error') => { el.textContent = text; el.className = 'form-msg ' + type; el.hidden = false; };
 
+// Tombol tampilkan/sembunyikan kata sandi
+document.querySelectorAll('.pw-toggle').forEach(btn => btn.addEventListener('click', () => {
+  const input = btn.parentElement.querySelector('input');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', show);
+  btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+  btn.querySelector('.i-show').hidden = show;
+  btn.querySelector('.i-hide').hidden = !show;
+}));
+
 if ($('loginForm')) {
   const loginForm = $('loginForm'), regForm = $('registerForm');
   const showForm = mode => {
