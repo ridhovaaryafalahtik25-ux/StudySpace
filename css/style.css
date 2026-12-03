@@ -1132,7 +1132,12 @@ a.res:hover {
 .login-page {
   min-height: 100vh;
   padding: 28px;
-  background: var(--bg)
+  background-color: var(--bg);
+  /* pola titik + garis diagonal halus di latar halaman */
+  background-image:
+    radial-gradient(rgba(13, 138, 99, .16) 1.4px, transparent 1.6px),
+    repeating-linear-gradient(135deg, rgba(29, 127, 184, .05) 0 2px, transparent 2px 22px);
+  background-size: 22px 22px, auto
 }
 
 .view.active.login-page {
@@ -1160,7 +1165,34 @@ a.res:hover {
   padding: 40px;
   border-radius: var(--radius);
   background: var(--navy);
-  color: #fff
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  /* pola grid titik + kotak garis di panel biru */
+  background-image:
+    radial-gradient(rgba(255, 255, 255, .14) 1.3px, transparent 1.5px),
+    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+  background-size: 18px 18px, 54px 54px, 54px 54px
+}
+
+.login-art > * {
+  position: relative;
+  z-index: 1
+}
+
+/* hiasan lingkaran & cincin dekoratif (statis) */
+.login-art .art-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(13, 138, 99, .55) 0 70px, transparent 71px),
+    radial-gradient(circle at 88% 12%, transparent 0 100px, rgba(255, 255, 255, .12) 101px 103px, transparent 104px),
+    radial-gradient(circle at 88% 12%, transparent 0 135px, rgba(56, 189, 248, .18) 136px 138px, transparent 139px),
+    radial-gradient(circle at 8% 78%, rgba(29, 127, 184, .35) 0 46px, transparent 47px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .08) 0 22px, transparent 23px)
 }
 
 .art-icon {
@@ -1186,6 +1218,45 @@ a.res:hover {
 .login-art span:last-child {
   max-width: 28ch;
   color: #d3deea
+}
+
+.login-forms {
+  display: flex;
+  align-items: center;
+  position: relative;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 100% 0, var(--green-soft) 0 60px, transparent 61px),
+    radial-gradient(circle at 0 100%, var(--blue-soft) 0 48px, transparent 49px)
+}
+
+.login-form[hidden] {
+  display: none
+}
+
+.form-sub {
+  margin-top: -14px;
+  color: var(--muted);
+  font-size: .95rem
+}
+
+.form-msg {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+  font-weight: 600
+}
+
+.form-msg.error {
+  background: #fbeaea;
+  border: 1px solid #efc4c5;
+  color: var(--danger)
+}
+
+.form-msg.success {
+  background: var(--green-soft);
+  border: 1px solid #b9e0d1;
+  color: var(--green)
 }
 
 .login-form {

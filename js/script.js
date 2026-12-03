@@ -13,14 +13,71 @@ else if (isAuth() && page === 'login') location.replace('index.html');
 
 if ($('userName')) $('userName').textContent = getUser() || 'Nama';
 
-/* ---------- Login ---------- */
+/* ---------- Akun: Daftar & Masuk (demo, disimpan di browser) ---------- */
+const ACC_KEY = 'ss_accounts';
+const getAccounts = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY)) || {}; } catch (e) { return {}; } };
+const saveAccounts = a => { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} };
+// Kata sandi tidak disimpan apa adanya, tapi di-hash (SHA-256 bila tersedia)
+const hashPass = async (user, pass) => {
+  const text = user + ':' + pass + ':studyspace';
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 5381; for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  return 'd' + h.toString(16);
+};
+const showMsg = (el, text, type = 'error') => { el.textContent = text; el.className = 'form-msg ' + type; el.hidden = false; };
+
 if ($('loginForm')) {
-  $('loginForm').addEventListener('submit', e => {
+  const loginForm = $('loginForm'), regForm = $('registerForm');
+  const showForm = mode => {
+    const reg = mode === 'register';
+    regForm.hidden = !reg; loginForm.hidden = reg;
+    $('loginMsg').hidden = true; $('registerMsg').hidden = true;
+    (reg ? $('regName') : $('loginUser')).focus();
+  };
+  document.querySelectorAll('[data-switch]').forEach(a =>
+    a.addEventListener('click', e => { e.preventDefault(); showForm(a.dataset.switch); }));
+  if (location.hash === '#daftar') showForm('register');
+
+  // Daftar akun baru
+  regForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = e.target.querySelector('input[type=email]').value;
-    const raw = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
-    setUser(raw.replace(/\b\w/g, c => c.toUpperCase()) || 'Pelajar');
-    location.href = 'index.html'; // ganti dengan proses login ke server
+    const msg = $('registerMsg');
+    const name = $('regName').value.trim();
+    const user = $('regUser').value.trim().toLowerCase();
+    const pass = $('regPass').value, pass2 = $('regPass2').value;
+    if (!name || !user || !pass) return showMsg(msg, 'Semua kolom wajib diisi.');
+    if (!/^[a-z0-9_.]{3,20}$/.test(user)) return showMsg(msg, 'Username 3–20 karakter: huruf, angka, titik, atau garis bawah.');
+    if (pass.length < 6) return showMsg(msg, 'Kata sandi minimal 6 karakter.');
+    if (pass !== pass2) return showMsg(msg, 'Konfirmasi kata sandi tidak sama.');
+    const acc = getAccounts();
+    if (acc[user]) return showMsg(msg, 'Username sudah dipakai. Pilih username lain.');
+    acc[user] = { name, hash: await hashPass(user, pass) };
+    saveAccounts(acc);
+    regForm.reset();
+    showForm('login');
+    $('loginUser').value = user;
+    $('loginPass').focus();
+    showMsg($('loginMsg'), 'Akun berhasil dibuat. Silakan masuk.', 'success');
+  });
+
+  // Masuk: hanya bisa jika akun terdaftar & kata sandi benar
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('loginMsg');
+    const user = $('loginUser').value.trim().toLowerCase();
+    const pass = $('loginPass').value;
+    if (!user || !pass) return showMsg(msg, 'Username dan kata sandi wajib diisi.');
+    const acc = getAccounts()[user];
+    if (!acc) return showMsg(msg, 'Akun belum terdaftar. Silakan daftar terlebih dahulu.');
+    if (acc.hash !== await hashPass(user, pass)) {
+      $('loginPass').value = '';
+      return showMsg(msg, 'Username atau kata sandi salah.');
+    }
+    setUser(acc.name);
+    location.href = 'index.html';
   });
 }
 
