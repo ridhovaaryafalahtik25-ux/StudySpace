@@ -5,22 +5,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tentang Kami · StudySpace</title>
-  <link rel="icon" type="image/svg+xml" href="assetss/images/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="assetss/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body data-page="tentang">
   <header class="topbar">
-  <a class="logo" href="index.html">
-    <img src="assetss/images/favicon.svg" alt="Logo StudySpace">
+      <a class="logo" href="index.html">
+    <img src="assets/images/favicon.svg" alt="Logo StudySpace">
     <span>StudySpace</span>
   </a>
-    <a class="avatar-btn" href="pengaturan.html" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"
+    <div class="top-actions">
+      <a class="avatar-btn about-btn" href="tentang.html" aria-label="Tentang Kami" title="Tentang Kami" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg></a>
+      <a class="avatar-btn" href="pengaturan.html" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true" focusable="false">
         <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
-      </svg></a>
+      </svg></a></div>
   </header>
   <div class="shell">
     <nav class="sidebar" aria-label="Navigasi utama">
@@ -57,67 +58,40 @@
     <main>
       <section class="view active" id="tentang">
         <div class="about-hero">
-          <a class="crumb" href="pengaturan.html">← Kembali ke pengaturan</a>
+          <a class="crumb" href="index.html">← Kembali ke beranda</a>
           <h1>Tentang Kami</h1>
-          <p>StudySpace adalah ruang belajar online untuk pelajar dan mahasiswa. Kami menyediakan timer fokus, perencana
-            jadwal, serta tips dan panduan belajar agar waktumu terpakai dengan lebih terarah.</p>
+          <p>StudySpace adalah ruang belajar online untuk pelajar dan mahasiswa. Kami menyediakan timer fokus, planner
+            jadwal mingguan, panduan belajar, serta artikel dan sumber belajar agar waktumu terpakai dengan lebih
+            terarah.</p>
         </div>
         <div class="row alt">
-          <div class="img" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-            </svg></div>
+          <div class="img"><img src="assets/images/about-app.svg" alt="Ilustrasi tampilan dashboard StudySpace"></div>
           <div class="txt">
             <h2>Apa itu StudySpace?</h2>
-            <p>StudySpace menggabungkan alat belajar yang biasanya tersebar di banyak aplikasi: timer Pomodoro, kalender
-              mingguan, artikel tips, dan profil perkembangan belajarmu. Semua ada di satu tempat, tanpa perlu
-              pindah-pindah halaman.</p>
+            <p>StudySpace menggabungkan alat belajar yang biasanya tersebar di banyak aplikasi: timer Pomodoro,
+              planner mingguan, panduan belajar, artikel dan sumber belajar, serta profil perkembangan belajarmu.
+              Semua ada di satu tempat, tanpa perlu pindah-pindah aplikasi.</p>
           </div>
         </div>
         <div class="row sdg">
-          <div class="img" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z" />
-              <path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12" />
-            </svg></div>
+          <div class="img"><img src="assets/images/about-sdg.svg" alt="Ilustrasi bumi, buku, dan lambang SDG 4"></div>
           <div class="txt">
-            <h2>SDG 12</h2>
-            <p>Proyek ini mendukung SDG 12, yaitu konsumsi dan produksi yang bertanggung jawab. Dengan materi belajar
-              digital, kami mengurangi pemakaian kertas dan mendorong kebiasaan belajar yang hemat sumber daya.</p>
+            <h2>SDG 4: Pendidikan Berkualitas</h2>
+            <p>StudySpace mengusung SDG 4, yaitu memastikan pendidikan yang inklusif dan berkualitas serta mendorong
+              kesempatan belajar sepanjang hayat untuk semua orang. Kami tidak bermaksud menyelesaikan persoalan
+              pendidikan secara nasional, tetapi menjadi alat bantu di tingkat individu: membantu pelajar mengatur
+              waktu, menjaga fokus, dan menemukan sumber belajar dalam satu tempat.</p>
           </div>
         </div>
         <div class="team">
           <h2>Tim Kami</h2>
-          <div class="team-scroll" tabindex="0" aria-label="Anggota tim">
-            <div class="member">
-              <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg></div><b>Nama</b>
-            </div>
-            <div class="member">
-              <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg></div><b>Nama</b>
-            </div>
-            <div class="member">
-              <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg></div><b>Nama</b>
-            </div>
-            <div class="member">
-              <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg></div><b>Nama</b>
-            </div>
+          <div class="team-scroll" role="list" aria-label="Anggota tim">
+            <div class="member" role="listitem"><div class="pic c1" aria-hidden="true">RA</div><b>Ridhova Arya Falah</b></div>
+            <div class="member" role="listitem"><div class="pic c2" aria-hidden="true">NR</div><b>Naailah Risqullah</b></div>
+            <div class="member" role="listitem"><div class="pic c3" aria-hidden="true">AP</div><b>Aykho Praysila Zai</b></div>
+            <div class="member" role="listitem"><div class="pic c1" aria-hidden="true">DW</div><b>Dean M Wahyudan</b></div>
+            <div class="member" role="listitem"><div class="pic c2" aria-hidden="true">KP</div><b>Kaylin Patricia</b></div>
+            <div class="member" role="listitem"><div class="pic c3" aria-hidden="true">PA</div><b>Putri Anisa La Ananila</b></div>
           </div>
         </div>
       </section>

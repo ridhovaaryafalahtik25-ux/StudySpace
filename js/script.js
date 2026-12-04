@@ -629,7 +629,7 @@ const pageOf = a => 'artikel.html?id=' + a.id;
 /* ---------- Panduan Belajar ---------- */
 if ($('guideList')) {
   $('guideList').innerHTML = ARTICLES.filter(a => a.kind === 'panduan').map(a =>
-    '<div class="guide"><img class="g-img" src="images/' + a.img + '.svg" alt="" loading="lazy">' +
+    '<div class="guide"><img class="g-img" src="assets/images/' + a.img + '.svg" alt="" loading="lazy">' +
     '<h2>' + escHtml(a.title) + '</h2><p>' + escHtml(a.summary) + '</p>' +
     '<a class="more" href="' + pageOf(a) + '" aria-label="Baca panduan ' + escHtml(a.title) + '">Baca panduan →</a></div>').join('');
 }
@@ -658,13 +658,13 @@ if ($('articleBody')) {
       (sec.ul ? '<ul>' + sec.ul.map(t => '<li>' + escHtml(t) + '</li>').join('') + '</ul>' : '')).join('');
     const related = ARTICLES.filter(x => x.kind === a.kind && x.id !== a.id).slice(0, 3);
     $('articleBody').innerHTML =
-      '<img class="a-hero" src="images/' + a.img + '.svg" alt="">' +
+      '<img class="a-hero" src="assets/images/' + a.img + '.svg" alt="">' +
       '<span class="a-tag">' + escHtml(a.tag) + '</span>' +
       '<h1 class="a-title">' + escHtml(a.title) + '</h1>' +
       '<p class="a-lead">' + escHtml(a.lead) + '</p>' + body +
       (a.cta ? '<a class="more a-cta" href="' + a.cta.href + '">' + escHtml(a.cta.label) + ' →</a>' : '') +
       '<div class="related"><h2>' + (a.kind === 'panduan' ? 'Panduan lainnya' : 'Artikel lainnya') + '</h2><div class="related-list">' +
-      related.map(x => '<a href="' + pageOf(x) + '"><img src="images/' + x.img + '.svg" alt="" loading="lazy"><span>' + escHtml(x.title) + '</span></a>').join('') +
+      related.map(x => '<a href="' + pageOf(x) + '"><img src="assets/images/' + x.img + '.svg" alt="" loading="lazy"><span>' + escHtml(x.title) + '</span></a>').join('') +
       '</div></div>';
   }
 }
@@ -695,7 +695,7 @@ if ($('resGrid')) {
   const render = f => {
     $('resGrid').innerHTML = resources.filter(r => f === 'all' || r.type === f).map(r =>
       '<a class="res t-' + r.type + '" href="' + r.url + '"' + (r.internal ? '' : ' target="_blank" rel="noopener noreferrer"') + '>' +
-        '<img class="r-img" src="images/' + r.img + '.svg" alt="" loading="lazy">' +
+        '<img class="r-img" src="assets/images/' + r.img + '.svg" alt="" loading="lazy">' +
         '<span class="tag">' + r.type + '</span><h2>' + escHtml(r.t) + '</h2>' +
         '<small class="r-src">' + escHtml(r.src) + '</small><p>' + escHtml(r.d) + '</p>' +
         '<span class="go">' + (r.internal ? 'Baca artikel →' : 'Buka sumber ↗') + '</span></a>').join('');

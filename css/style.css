@@ -2123,7 +2123,7 @@ a.res:hover {
 
 /* ---------- Beranda: cover bergambar ---------- */
 .cover {
-  background: var(--green) url("../images/illus-cover.svg") center / cover no-repeat;
+  background: var(--green) url("../assets/images/illus-cover.svg") center / cover no-repeat;
 }
 
 /* ---------- Panduan: kartu dengan gambar ---------- */

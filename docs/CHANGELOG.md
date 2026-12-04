@@ -29,3 +29,5 @@
 - update logo
 - update login
 - update asset image
+## 2.7 - 2026-12-05
+- finishing 
