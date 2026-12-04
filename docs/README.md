@@ -40,15 +40,15 @@ Proyek dibuat menggunakan HTML, CSS, dan JavaScript. Data akun demo, pengaturan,
 
 | Halaman | File | Isi dan fungsi |
 |---|---|---|
-| Masuk | `login.html` | Form email dan kata sandi untuk masuk ke versi demo. Nama pengguna demo dibuat dari bagian email sebelum tanda `@`. |
+| Masuk, Daftar, Lupa Kata Sandi | `login.html` | Tiga form dalam satu halaman (`#masuk`, `#daftar`, `#lupa`). Akun demo disimpan di `localStorage`; masuk memeriksa email dan kata sandi yang sudah didaftarkan. Tombol masuk dengan Google, Facebook, dan Apple belum aktif. |
 | Beranda | `index.html` | Dashboard yang menampilkan sapaan pengguna, jumlah hari streak, fokus hari ini, sesi Pomodoro, tugas selesai, rekor streak, grafik fokus mingguan, target harian, dan aktivitas terbaru. |
 | Timer | `timer.html` | Timer dengan mode Pomodoro, istirahat pendek, dan istirahat panjang. Pengguna dapat memulai, menjeda, melanjutkan, mengatur ulang, serta mengubah durasi setiap mode. Sesi Pomodoro yang selesai dicatat ke statistik belajar. |
 | Calendar Planner | `planner.html` | Jadwal mingguan Senin–Minggu dalam bentuk timeline. Pengguna dapat menambahkan kegiatan, menentukan jam dan kategori warna, menandai jadwal selesai, melihat riwayat, mengembalikan jadwal, dan menghapus jadwal. Sistem memberi pemberitahuan jika jadwal yang ditambahkan bertabrakan. |
-| Panduan Belajar | `panduan.html` | Halaman berisi 6 panduan belajar (Mulai Belajar, Mengatur Waktu, Membuat Catatan, Persiapan Ujian, Fokus dan Konsentrasi, Menjaga Motivasi). Kartu panduan dibuat melalui JavaScript. |
-| Artikel | `artikel.html` | Halaman detail artikel yang dibuka dari kartu kategori Artikel di halaman Sumber Belajar (`artikel.html?id=…`). Saat ini menampilkan judul dan ringkasan artikel. |
-| Sumber Belajar | `sumber.html` | Daftar 8 sumber (4 artikel, 3 kursus, 1 jurnal) dengan filter kategori Semua, Artikel, Kursus, dan Jurnal. Kartu Artikel membuka halaman detail; kartu Kursus dan Jurnal belum mengarah ke sumber eksternal. |
-| Pengaturan | `pengaturan.html` | Pengaturan nama tampilan, preferensi privasi, preferensi notifikasi, logout, dan tautan ke halaman Tentang Kami. |
-| Tentang Kami | `tentang.html` | Informasi pengenalan StudySpace dan tim. **Catatan:** bagian SDG pada halaman ini saat ini masih menyebut SDG 12, sedangkan tema proyek yang ditetapkan adalah SDG 4. Bagian tersebut perlu diselaraskan. |
+| Panduan Belajar | `panduan.html` | 6 panduan belajar (Mulai Belajar, Mengatur Waktu, Membuat Catatan, Persiapan Ujian, Fokus dan Konsentrasi, Menjaga Motivasi), masing-masing dengan gambar dan halaman detail. Tombol kembali pada detail mengarah ke Panduan Belajar. |
+| Artikel | `artikel.html` | Halaman detail untuk panduan dan artikel (`artikel.html?id=…`) yang isinya diambil dari daftar `ARTICLES` di `js/script.js`. Tombol kembali menyesuaikan asal halaman. |
+| Sumber Belajar | `sumber.html` | Daftar 9 sumber (4 artikel, 3 kursus, 2 jurnal) dengan filter kategori. Artikel membuka halaman detail; kursus dan jurnal membuka sumber asli di tab baru. |
+| Pengaturan | `pengaturan.html` | Pengaturan nama tampilan, preferensi privasi, preferensi notifikasi, dan logout. |
+| Tentang Kami | `tentang.html` | Dibuka dari ikon info di topbar (di samping ikon Pengaturan) pada semua halaman. Berisi pengenalan StudySpace, SDG 4, dan tim pengembang. |
 
 ## Penyimpanan Data
 
@@ -111,13 +111,12 @@ Tidak diperlukan instalasi package atau database.
 
 ## Batasan dan Catatan Pengembangan
 
-- Login hanya simulasi di browser. Belum ada verifikasi kata sandi, registrasi akun, autentikasi Google/Facebook/Apple, maupun backend.
+- Login dan pendaftaran hanya simulasi di browser. Kata sandi hanya di-hash sederhana di `localStorage` dan tidak aman untuk produksi. Belum ada autentikasi Google/Facebook/Apple, maupun backend.
 - Data pengguna dan aktivitas tersimpan di `localStorage`, sehingga tidak tersinkronisasi antarperangkat atau antarbrowser.
 - Timer berjalan selama halaman timer terbuka. Timer tidak dijamin tetap berjalan ketika halaman atau browser ditutup.
 - Planner menggunakan jadwal mingguan, bukan kalender bulanan berbasis tanggal.
-- Halaman Artikel baru memuat judul dan ringkasan. Kartu Kursus dan Jurnal pada Sumber Belajar belum memiliki tautan ke sumber asli dan perlu dilengkapi dengan referensi yang valid.
-- Sidebar pada `pengaturan.html` masih memiliki tautan ke `tips.html`, tetapi file tersebut belum tersedia di repositori ini. Tautan tersebut perlu diperbaiki atau halaman Tips Belajar perlu dibuat.
-- Halaman `tentang.html` masih menampilkan SDG 12. Konten ini perlu diperbarui agar sesuai dengan tema proyek SDG 4.
+- Konten panduan dan artikel ditulis sebagai materi awal dan perlu ditinjau sebelum menjadi materi final. Tautan kursus dan jurnal mengarah ke situs eksternal; periksa kembali secara berkala karena dapat berubah.
+- Gambar ilustrasi dibuat sebagai file SVG di folder `images/`.
 - Preferensi notifikasi pada Pengaturan saat ini disimpan sebagai pilihan pengguna; belum terhubung dengan sistem pengingat atau notifikasi browser.
 
 ## Dokumentasi Proyek
@@ -126,7 +125,7 @@ Tidak diperlukan instalasi package atau database.
 - [Site Structure](docs/sitemap.md) – struktur navigasi dan flowchart yang tersedia saat ini. Dokumen ini masih perlu disesuaikan dengan struktur website terbaru.
 - [Testing Checklist](docs/testing.md) – daftar pemeriksaan fitur dan tampilan.
 - [Changelog](docs/CHANGELOG.md) – riwayat perubahan proyek.
-- [assets/Images](/images) – Kumpulan Dokumentasi dan assets untuk kebutuhan proyek
+- [Asset/Images](/images) – Kumpulan Dokumentasi dan Asset untuk kebutuhan proyek
 
 ## Tim Pengembang
 
@@ -139,4 +138,4 @@ Tidak diperlukan instalasi package atau database.
 
 ## Kaitan dengan SDG 4
 
-StudySpace dikembangkan dengan tema **SDG 4: Pendidikan Berkualitas**. Proyek ini tidak dimaksudkan menyelesaikan persoalan pendidikan secara nasional, tetapi menjadi alat bantu di tingkat individu. Melalui panduan belajar, timer Pomodoro, planner mingguan, serta artikel dan sumber belajar dalam satu platform, StudySpace diharapkan mendukung kebiasaan belajar mandiri yang lebih terarah dan akses informasi belajar yang lebih mudah, sejalan dengan semangat belajar sepanjang hayat pada SDG 4. Penyebutan SDG pada halaman Tentang Kami masih perlu diselaraskan dengan tema tersebut.
+StudySpace dikembangkan dengan tema **SDG 4: Pendidikan Berkualitas**. Proyek ini tidak dimaksudkan menyelesaikan persoalan pendidikan secara nasional, tetapi menjadi alat bantu di tingkat individu. Melalui panduan belajar, timer Pomodoro, planner mingguan, serta artikel dan sumber belajar dalam satu platform, StudySpace diharapkan mendukung kebiasaan belajar mandiri yang lebih terarah dan akses informasi belajar yang lebih mudah, sejalan dengan semangat belajar sepanjang hayat pada SDG 4.
