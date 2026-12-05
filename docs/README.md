@@ -79,12 +79,12 @@ StudySpace-main/
 ├── docs/
 │   ├── CHANGELOG.md
 │   ├── requirements.md
+│   ├── README.md
 │   ├── sitemap.md
 │   └── testing.md
 ├── Images
 ├── js/
 │   └── script.js
-├── README.md
 ├── artikel.html
 ├── index.html
 ├── login.html
