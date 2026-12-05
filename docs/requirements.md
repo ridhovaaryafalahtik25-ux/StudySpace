@@ -9,15 +9,16 @@ StudySpace adalah website berbasis front-end untuk membantu pelajar dan mahasisw
 - Pengguna yang ingin mengatur jadwal dan waktu belajar.
 
 ## 3. Struktur Halaman
-1. **Beranda:** menampilkan nama pengguna, streak, statistik fokus, sesi Pomodoro, ringkasan jadwal, target harian, grafik fokus mingguan, dan aktivitas terbaru.
-2. **Panduan Belajar:** menampilkan catatan kosong, waktu belajar, persiapan ujian, motivasi, fokus dan konsentrasi, dan mulai belajar.
-3. **Artikel:** menampilkan kumpulan kartu artikel, dan detail artikel.
-4. **Sumber Belajar:** menampilkan daftar sumber dengan kategori Artikel, Kursus, dan Jurnal.
-5. **Calendar Planner:** menampilkan jadwal mingguan, tab penambahan kegiatan, status selesai, dan riwayat.
-6. **Timer:** menyediakan mode Pomodoro, istirahat pendek, istirahat panjang, dan kontrol start/pause/reset.
-7. **Pengaturan:** mengelola nama tampilan, preferensi, dan proses keluar.
-8. **Tentang Kami:** menampilkan informasi mengenai proyek dan tim, pengenalan Study Space, dan SDG.
-9. **Login:** menyediakan form masuk simulasi pada sisi front-end.
+1. Sign In: menampilkan branding panel dan form pendaftaran akun.
+2. Login: menyediakan form masuk simulasi pada sisi front-end (prototype), belum terhubung dengan autentikasi.
+3. Beranda: menampilkan profile pengguna, streak, chart pembelajaran, persentase waktu belajar, dan aktivitas terbaru.
+4. Panduan Belajar: menampilkan kartu-kartu panduan belajar dan halaman detail untuk setiap kartu panduan.
+5. Tips Belajar: menampilkan teks langkah-langkah belajar.
+6. Sumber Belajar: menampilkan daftar sumber dengan kategori Artikel, Kursus, dan Jurnal.
+7. Calendar Planner: menampilkan kalender bulanan, pemilihan tanggal, serta fitur tambah dan hapus jadwal.
+8. Timer: menyediakan mode Pomodoro, Short Break, dan Long Break, serta pengaturan durasi.
+9. Tentang Kami: menampilkan pengenalan StudySpace, SDG 12, dan profil tim.
+10. Pengaturan: mengelola nama akun, notifikasi, dan tombol keluar.
 
 ## 4. Kebutuhan Fungsional
 - KF-01: Pengguna dapat berpindah ke halaman yang tersedia melalui navigasi.
@@ -30,7 +31,7 @@ StudySpace adalah website berbasis front-end untuk membantu pelajar dan mahasisw
 - KF-08: Pengguna dapat menandai kegiatan selesai, melihat riwayat, mengembalikan, dan menghapus kegiatan.
 - KF-09: Timer menyediakan tiga mode, yaitu Pomodoro, istirahat pendek, dan istirahat panjang.
 - KF-10: Timer menyediakan kontrol mulai, jeda/lanjut, reset, dan pengaturan durasi.
-- KF-11: Pengaturan memungkinkan pengguna mengubah nama tampilan dan preferensi yang tersedia.
+- KF-11: Pengaturan dapat mengubah nama tampilan dan preferensi yang tersedia.
 - KF-12: Pengguna dapat keluar dari sesi simulasi.
 - KF-13: Data tertentu disimpan pada `localStorage`.
 
