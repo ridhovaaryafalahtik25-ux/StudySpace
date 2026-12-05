@@ -2294,3 +2294,48 @@ a.res:hover {
   .avatar-btn { width: 40px; height: 40px; }
   .article .a-cta { display: flex; justify-content: center; }
 }
+
+/* ---------- Pengingat jadwal (pesan di dalam halaman) ---------- */
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 14px 16px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(15, 42, 74, .25);
+  font-size: .92rem
+}
+
+.toast[hidden] {
+  display: none
+}
+
+.toast span {
+  flex: 1
+}
+
+.toast a {
+  flex: none;
+  color: #9fe3c7;
+  font-weight: 700;
+  text-decoration: underline
+}
+
+.toast button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer
+}

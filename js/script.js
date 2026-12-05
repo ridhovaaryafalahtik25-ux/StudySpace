@@ -794,7 +794,10 @@ if ($('saveName')) {
   };
   document.querySelectorAll('input[data-key]').forEach(i => {
     i.checked = store.get(i.dataset.key, i.checked);
-    i.onchange = () => store.set(i.dataset.key, i.checked);
+    i.onchange = () => {
+      store.set(i.dataset.key, i.checked);
+      if (i.dataset.key === 'remind') onRemindToggle(i.checked);
+    };
   });
   $('setName').value = getUser();
   $('saveName').onclick = () => {
@@ -806,4 +809,84 @@ if ($('saveName')) {
     $('saveMsg').textContent = 'Nama tersimpan.';
   };
   $('logoutBtn').onclick = () => { setUser(''); setEmail(''); location.href = 'login.html'; };
+}
+
+/* ---------- Pengingat jadwal ----------
+   Jika "Pengingat jadwal belajar" aktif (key: ss_remind), setiap halaman memeriksa jadwal
+   Planner hari ini dan memberi pengingat REMIND_BEFORE menit sebelum jadwal dimulai:
+   lewat notifikasi browser (jika diizinkan) dan selalu lewat pesan di dalam halaman. */
+const REMIND_BEFORE = 10; // menit
+const REMINDED_KEY = 'ss_reminded'; // jadwal yang sudah diingatkan, agar tidak berulang
+const remindOn = () => { try { return localStorage.getItem('ss_remind') !== '0'; } catch (e) { return true; } };
+const canNotify = () => 'Notification' in window;
+
+// Pesan pengingat di dalam halaman (tetap muncul walau notifikasi browser diblokir).
+const showToast = text => {
+  let box = $('remindToast');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'remindToast';
+    box.className = 'toast';
+    box.setAttribute('role', 'alert');
+    document.body.appendChild(box);
+  }
+  box.innerHTML = '<span>' + escHtml(text) + '</span><a href="planner.html">Lihat jadwal</a>' +
+    '<button type="button" aria-label="Tutup pengingat">×</button>';
+  box.querySelector('button').onclick = () => { box.hidden = true; };
+  box.hidden = false;
+};
+
+const sendReminder = (title, body) => {
+  showToast(title + ': ' + body);
+  if (canNotify() && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(title, { body, icon: 'assets/images/favicon.svg' });
+      n.onclick = () => { window.focus(); location.href = 'planner.html'; };
+    } catch (e) {}
+  }
+};
+
+const checkReminders = () => {
+  if (!remindOn() || !isAuth()) return;
+  let events = [], sent = {};
+  try { const ev = JSON.parse(localStorage.getItem('ss_events')); if (Array.isArray(ev)) events = ev; } catch (e) {}
+  try { const r = JSON.parse(localStorage.getItem(REMINDED_KEY)); if (r && typeof r === 'object') sent = r; } catch (e) {}
+  const now = new Date(), today = todayKey(), nowMin = now.getHours() * 60 + now.getMinutes();
+  Object.keys(sent).forEach(k => { if (!k.endsWith(today)) delete sent[k]; }); // buang catatan hari lain
+  events.filter(e => !e.done && e.day === weekdayIdx(now)).forEach(e => {
+    const startMin = Math.round(e.start * 60), left = startMin - nowMin, key = e.id + '@' + today;
+    if (left > 0 && left <= REMIND_BEFORE && !sent[key]) {
+      const hhmm = String(Math.floor(startMin / 60)).padStart(2, '0') + ':' + String(startMin % 60).padStart(2, '0');
+      sendReminder('Pengingat jadwal', e.title + ' dimulai pukul ' + hhmm + ' (' + left + ' menit lagi).');
+      sent[key] = Date.now();
+    }
+  });
+  try { localStorage.setItem(REMINDED_KEY, JSON.stringify(sent)); } catch (e) {}
+};
+
+// Dipanggil saat toggle "Pengingat jadwal belajar" di Pengaturan diubah.
+const onRemindToggle = on => {
+  const msg = $('remindMsg');
+  const say = t => { if (msg) msg.textContent = t; };
+  if (!on) return say('Pengingat jadwal dinonaktifkan.');
+  const info = 'Pengingat muncul ' + REMIND_BEFORE + ' menit sebelum jadwal di Planner dimulai.';
+  if (!canNotify()) return say(info + ' Browser ini tidak mendukung notifikasi, jadi pengingat tampil di dalam halaman.');
+  const done = perm => {
+    if (perm === 'granted') {
+      say('Pengingat jadwal aktif. ' + info);
+      try { new Notification('Pengingat jadwal aktif', { body: info, icon: 'assets/images/favicon.svg' }); } catch (e) {}
+    } else {
+      say('Izin notifikasi browser tidak diberikan. ' + info + ' Pengingat tetap tampil di dalam halaman StudySpace.');
+    }
+    checkReminders();
+  };
+  if (Notification.permission === 'default') {
+    const p = Notification.requestPermission(done); // browser lama memakai callback
+    if (p && p.then) p.then(done);
+  } else done(Notification.permission);
+};
+
+if (page !== 'login') {
+  checkReminders();
+  setInterval(checkReminders, 15000);
 }
