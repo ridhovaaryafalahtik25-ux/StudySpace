@@ -246,32 +246,74 @@ const renderHome = () => {
 renderHome();
 window.addEventListener('storage', renderHome); // sinkron jika timer/planner dibuka di tab lain
 
-/* ---------- Timer ---------- */
+/* ---------- Timer ----------
+   Status timer disimpan di localStorage (key: ss_timer) dalam bentuk waktu selesai
+   (endAt), bukan hitungan mundur per detik. Dengan begitu sisa waktu tetap akurat
+   walaupun pengguna pindah halaman, pindah tab browser, atau me-refresh halaman. */
+const TIMER_KEY = 'ss_timer';
+const loadTimer = () => { try { const t = JSON.parse(localStorage.getItem(TIMER_KEY)); return t && typeof t === 'object' ? t : null; } catch (e) { return null; } };
+const saveTimer = t => { try { localStorage.setItem(TIMER_KEY, JSON.stringify(t)); } catch (e) {} };
+
+// Selesaikan sesi yang waktunya sudah habis (dipakai di halaman Timer maupun halaman lain).
+// Mengembalikan true jika sesi ini yang menyelesaikan, supaya tidak tercatat dua kali.
+const finishTimer = endAt => {
+  const t = loadTimer();
+  if (!t || t.endAt !== endAt) return false; // sudah diselesaikan di tempat lain
+  saveTimer({ mode: t.mode, durations: t.durations, endAt: null, remaining: null });
+  // Hanya sesi fokus (Pomodoro) yang dihitung ke streak & statistik.
+  const mins = t.durations && t.durations.pomodoro;
+  if (t.mode === 'pomodoro' && mins) recordActivity({ minutes: mins, log: 'Menyelesaikan ' + mins + ' menit sesi fokus' });
+  return true;
+};
+
 if ($('clock')) {
   const clock = $('clock'), startBtn = $('startBtn');
+  const saved = loadTimer() || {};
   const durations = { pomodoro: 25, short: 5, long: 15 };
-  let mode = 'pomodoro', remaining = durations.pomodoro * 60, ticking = null;
+  if (saved.durations) Object.keys(durations).forEach(k => { if (saved.durations[k] > 0) durations[k] = saved.durations[k]; });
+  let mode = durations[saved.mode] ? saved.mode : 'pomodoro';
+  let endAt = saved.endAt || null; // waktu selesai (ms) saat timer berjalan
+  let remaining = !endAt && saved.remaining > 0 ? saved.remaining : durations[mode] * 60; // sisa detik saat berhenti/jeda
+  let ticking = null;
+
   const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   const draw = () => {
     clock.textContent = fmt(remaining);
     clock.style.setProperty('--p', (1 - remaining / (durations[mode] * 60)).toFixed(4));
-    document.title = (ticking ? fmt(remaining) + ' · ' : '') + 'Timer · StudySpace';
+    document.title = (endAt ? fmt(remaining) + ' · ' : '') + 'Timer · StudySpace';
   };
+  const persist = () => saveTimer({ mode, durations, endAt, remaining: endAt ? null : remaining });
   const stop = () => { clearInterval(ticking); ticking = null; startBtn.textContent = 'Mulai'; };
-  const reset = () => { stop(); remaining = durations[mode] * 60; draw(); };
+  const reset = () => { stop(); endAt = null; remaining = durations[mode] * 60; draw(); persist(); };
+
+  const complete = () => {
+    const ended = endAt;
+    stop(); endAt = null; remaining = 0; draw();
+    if (finishTimer(ended)) alert('Waktu habis!');
+    reset();
+  };
+  // Hitung sisa waktu dari jam sistem, jadi tidak terpengaruh tab yang diperlambat browser.
+  const tick = () => {
+    if (!endAt) return;
+    remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    draw();
+    if (remaining <= 0) complete();
+  };
+  const run = () => {
+    startBtn.textContent = 'Jeda';
+    clearInterval(ticking);
+    ticking = setInterval(tick, 250);
+    tick();
+  };
 
   startBtn.onclick = () => {
-    if (ticking) { stop(); startBtn.textContent = 'Lanjut'; return; }
-    startBtn.textContent = 'Jeda';
-    ticking = setInterval(() => {
-      remaining--; draw();
-      if (remaining <= 0) {
-        stop();
-        // Hanya sesi fokus (Pomodoro) yang dihitung ke streak & statistik.
-        if (mode === 'pomodoro') recordActivity({ minutes: durations.pomodoro, log: 'Menyelesaikan ' + durations.pomodoro + ' menit sesi fokus' });
-        alert('Waktu habis!'); reset();
-      }
-    }, 1000);
+    if (endAt) { // jeda
+      remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      endAt = null; stop(); startBtn.textContent = 'Lanjut'; draw(); persist();
+      return;
+    }
+    endAt = Date.now() + remaining * 1000;
+    persist(); run();
   };
   $('resetBtn').onclick = reset;
   document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
@@ -283,11 +325,30 @@ if ($('clock')) {
     const open = $('settings').classList.toggle('open');
     $('setBtn').setAttribute('aria-expanded', open);
   };
-  [['inPomodoro', 'pomodoro'], ['inShort', 'short'], ['inLong', 'long']].forEach(([id, key]) =>
+  [['inPomodoro', 'pomodoro'], ['inShort', 'short'], ['inLong', 'long']].forEach(([id, key]) => {
+    $(id).value = durations[key];
     $(id).onchange = e => {
       durations[key] = Math.max(1, +e.target.value || durations[key]);
-      if (mode === key) reset();
-    });
+      if (mode === key) reset(); else persist();
+    };
+  });
+  // Saat kembali ke tab ini, langsung perbarui tampilan tanpa menunggu interval berikutnya.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+  // Pulihkan keadaan terakhir (berjalan, dijeda, atau baru).
+  document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
+  draw();
+  if (endAt) run();
+  else if (remaining < durations[mode] * 60) startBtn.textContent = 'Lanjut';
+} else {
+  // Halaman lain: timer tetap "berjalan" di latar. Jika habis saat pengguna di halaman ini,
+  // sesi tetap dicatat dan pengguna diberi tahu.
+  const t = loadTimer();
+  if (t && t.endAt) {
+    const done = () => { if (finishTimer(t.endAt)) { renderHome(); alert('Waktu habis!'); } };
+    const left = t.endAt - Date.now();
+    if (left <= 0) done(); else setTimeout(done, left);
+  }
 }
 
 /* ---------- Planner ---------- */
@@ -628,10 +689,28 @@ const pageOf = a => 'artikel.html?id=' + a.id;
 
 /* ---------- Panduan Belajar ---------- */
 if ($('guideList')) {
-  $('guideList').innerHTML = ARTICLES.filter(a => a.kind === 'panduan').map(a =>
+  const guides = ARTICLES.filter(a => a.kind === 'panduan');
+  const guideCard = a =>
     '<div class="guide"><img class="g-img" src="assets/images/' + a.img + '.svg" alt="" loading="lazy">' +
     '<h2>' + escHtml(a.title) + '</h2><p>' + escHtml(a.summary) + '</p>' +
-    '<a class="more" href="' + pageOf(a) + '" aria-label="Baca panduan ' + escHtml(a.title) + '">Baca panduan →</a></div>').join('');
+    '<a class="more" href="' + pageOf(a) + '" aria-label="Baca panduan ' + escHtml(a.title) + '">Baca panduan →</a></div>';
+  // Huruf besar/kecil dan spasi berlebih (awal, akhir, ganda) diabaikan saat mencari.
+  const norm = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  const renderGuides = (q = '') => {
+    const key = norm(q);
+    const list = key ? guides.filter(a => norm(a.title + ' ' + a.summary + ' ' + a.lead).includes(key)) : guides;
+    $('guideList').innerHTML = list.length ? list.map(guideCard).join('')
+      : '<p class="guide-empty" role="status">Panduan dengan kata kunci "' + escHtml(key) + '" tidak ditemukan.</p>';
+  };
+  renderGuides();
+
+  // Pencarian: klik tombol kaca pembesar atau tekan Enter (keduanya memicu submit form).
+  if ($('guideSearch')) {
+    const input = $('guideSearch').querySelector('input');
+    $('guideSearch').addEventListener('submit', e => { e.preventDefault(); renderGuides(input.value); });
+    // Jika kolom dikosongkan, tampilkan lagi semua panduan.
+    input.addEventListener('input', () => { if (!input.value.trim()) renderGuides(); });
+  }
 }
 
 /* ---------- Halaman Artikel / Detail Panduan ---------- */
