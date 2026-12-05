@@ -2075,6 +2075,7 @@ a.res:hover {
 }
 
 .recent-empty { color: var(--muted); }
+.recent-empty a { color: var(--emerald); font-weight: 600; text-decoration: underline; }
 .guide-empty { grid-column: 1 / -1; padding: 24px 8px; color: var(--muted); }
 
 @media (max-width: 1024px) {

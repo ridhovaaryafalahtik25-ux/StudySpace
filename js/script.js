@@ -238,7 +238,12 @@ const renderHome = () => {
   }
 
   if ($('recentList')) {
-    $('recentList').innerHTML = s.recentActivities.length
+    // Ikuti pengaturan Privasi "Tampilkan aktivitas terbaru" (key: ss_showActivity, '0' = nonaktif).
+    let showActivity = true;
+    try { showActivity = localStorage.getItem('ss_showActivity') !== '0'; } catch (e) {}
+    $('recentList').innerHTML = !showActivity
+      ? '<li class="recent-empty"><span>Aktivitas terbaru disembunyikan. Aktifkan lagi di <a href="pengaturan.html">Pengaturan</a>.</span></li>'
+      : s.recentActivities.length
       ? s.recentActivities.map(a => '<li><span class="r-dot" aria-hidden="true"></span><span>' + escHtml(a.text) + ' · <time>' + timeAgo(a.ts) + '</time></span></li>').join('')
       : '<li class="recent-empty">Belum ada aktivitas.</li>';
   }
