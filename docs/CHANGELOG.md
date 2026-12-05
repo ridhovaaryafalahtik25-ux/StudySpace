@@ -30,5 +30,8 @@
 - update login
 - update asset image
 ## 2.7 - 2026-12-05
+- Memperbarui README
 - finishing
 - melakukan testing
+- Melakukan Perbaikan
+- Testing Ulang
