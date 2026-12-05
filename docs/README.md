@@ -104,7 +104,7 @@ StudySpace dikembangkan menggunakan HTML5, CSS3, dan JavaScript. Pengguna masuk 
 
 ## Sitemap
 
-Struktur halaman lengkap: [docs/sitemap.md](docs/sitemap.md)
+Alur halaman StudySpace:
 
 ```text
 login ──► Beranda ─┬─► Timer
@@ -115,26 +115,10 @@ login ──► Beranda ─┬─► Timer
                    └─► Tentang Kami
 ```
 
-## Tampilan Website
-
-| Halaman | File | Desktop | HP |
-|---|---|---|---|
-| Masuk | `login.html` | [Lihat](docs/Mockup/login-desktop.png) | [Lihat](docs/Mockup/login-hp.png) |
-| Beranda | `index.html` | [Lihat](docs/Mockup/beranda-desktop.png) | [Lihat](docs/Mockup/beranda-hp.png) |
-| Timer | `timer.html` | [Lihat](docs/Mockup/timer-desktop.png) | [Lihat](docs/Mockup/timer-hp.png) |
-| Calendar Planner | `planner.html` | [Lihat](docs/Mockup/planner-desktop.png) | [Lihat](docs/Mockup/planner-hp.png) |
-| Panduan Belajar | `panduan.html` | [Lihat](docs/Mockup/panduan-desktop.png) | [Lihat](docs/Mockup/panduan-hp.png) |
-| Sumber Belajar | `sumber.html` | [Lihat](docs/Mockup/sumber-desktop.png) | [Lihat](docs/Mockup/sumber-hp.png) |
-| Pengaturan | `pengaturan.html` | [Lihat](docs/Mockup/pengaturan-desktop.png) | [Lihat](docs/Mockup/pengaturan-hp.png) |
-| Tentang Kami | `tentang.html` | [Lihat](docs/Mockup/tentang-desktop.png) | [Lihat](docs/Mockup/tentang-hp.png) |
-
-<!-- Sesuaikan nama file gambar di atas dengan file yang ada di docs/Mockup. -->
-
 ## Design Reference
 
 - [Figma Mockup](https://www.figma.com/design/hRGDXhytgBIzLPUVqqmImd/Untitled?node-id=0-1&p=f&t=MpJzn8O2vJ85yi7P-0)
-- Wireframe: folder [docs/Wireframe](docs/Wireframe)
-- Design Guideline: `assets/images/Design Guideline.jpg`
+- Design Guideline: [assets/images/Design Guideline.jpg](assets/images/Design%20Guideline.jpg)
 
 ## Pengujian
 
@@ -177,7 +161,7 @@ StudySpace-main/
 │   └── script.js    — autentikasi demo, statistik, timer, planner, konten, pencarian, pengaturan, pengingat
 ├── assets/
 │   └── images/      — logo, ilustrasi SVG, dan design guideline
-└── docs/            — requirements, sitemap, testing, changelog, mockup, wireframe
+└── docs/            — requirements, testing, changelog, dan dokumen pendukung
 ```
 
 ## Penyimpanan Data
