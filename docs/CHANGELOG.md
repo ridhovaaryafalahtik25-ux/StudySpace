@@ -35,3 +35,8 @@
 - melakukan testing
 - Melakukan Perbaikan
 - Testing Ulang
+## 2.8 - 06-12-2026
+- Revisi dan update struktur halaman
+- Menambah link drive sitemap untuk akses drawio dan png
+- Menambah sitemap format drawio
+- Menambah sitemap format png
