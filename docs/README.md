@@ -119,14 +119,6 @@ Tidak diperlukan instalasi package atau database.
 - Gambar ilustrasi dibuat sebagai file SVG di folder `images/`.
 - Preferensi notifikasi pada Pengaturan saat ini disimpan sebagai pilihan pengguna; belum terhubung dengan sistem pengingat atau notifikasi browser.
 
-## Dokumentasi Proyek
-
-- [Requirement Analysis](docs/requirements.md) – gambaran umum, target pengguna, kebutuhan fungsional, dan batasan.
-- [Site Structure](docs/sitemap.md) – struktur navigasi dan flowchart yang tersedia saat ini. Dokumen ini masih perlu disesuaikan dengan struktur website terbaru.
-- [Testing Checklist](docs/testing.md) – daftar pemeriksaan fitur dan tampilan.
-- [Changelog](docs/CHANGELOG.md) – riwayat perubahan proyek.
-- [Asset/Images](/images) – Kumpulan Dokumentasi dan Asset untuk kebutuhan proyek
-
 ## Tim Pengembang
 
 - Ridhova Arya Falah
