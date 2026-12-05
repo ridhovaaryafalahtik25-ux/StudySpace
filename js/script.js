@@ -79,6 +79,20 @@ if ($('loginForm')) {
     say(forms.masuk, 'Kata sandi berhasil diperbarui. Silakan masuk.', true);
   });
 
+  // Tombol tampilkan/sembunyikan kata sandi (ikon mata di setiap kolom kata sandi)
+  const setPwVisible = (btn, show) => {
+    btn.parentElement.querySelector('input').type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', show);
+    btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    // SVG tidak punya properti .hidden, jadi atribut hidden diatur langsung
+    btn.querySelector('.i-show').toggleAttribute('hidden', show);
+    btn.querySelector('.i-hide').toggleAttribute('hidden', !show);
+  };
+  document.querySelectorAll('.pw-toggle').forEach(btn =>
+    btn.addEventListener('click', () => setPwVisible(btn, btn.getAttribute('aria-pressed') !== 'true')));
+  // Saat pindah form (Masuk/Daftar/Lupa), kata sandi kembali tersamarkan.
+  window.addEventListener('hashchange', () => document.querySelectorAll('.pw-toggle').forEach(b => setPwVisible(b, false)));
+
   // Masuk dengan akun sosial belum tersedia di versi demo
   document.querySelectorAll('[data-social]').forEach(btn => btn.addEventListener('click', () =>
     say(forms.masuk, 'Masuk dengan akun sosial belum tersedia. Gunakan email dan kata sandi.')));
