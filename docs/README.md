@@ -104,7 +104,7 @@ StudySpace dikembangkan menggunakan HTML5, CSS3, dan JavaScript. Pengguna masuk 
 
 ## Sitemap
 
-![Sitemap Study Space](docs/SitemapStudySpace.png)
+![Sitemap Study Space](SitemapStudySpace.png)
 
 ## Design Reference
 
