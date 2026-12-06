@@ -106,6 +106,10 @@ StudySpace dikembangkan menggunakan HTML5, CSS3, dan JavaScript. Pengguna masuk 
 
 ![Sitemap Study Space](SitemapStudySpace.png)
 
+## Flowchart
+
+![Flowchart Study Space](Flowchart.drawio.png)
+
 ## Design Reference
 
 - [Figma Mockup](https://www.figma.com/design/hRGDXhytgBIzLPUVqqmImd/Untitled?node-id=0-1&p=f&t=MpJzn8O2vJ85yi7P-0)
