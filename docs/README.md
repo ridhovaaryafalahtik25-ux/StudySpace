@@ -104,16 +104,7 @@ StudySpace dikembangkan menggunakan HTML5, CSS3, dan JavaScript. Pengguna masuk 
 
 ## Sitemap
 
-Alur halaman StudySpace:
-
-```text
-login ──► Beranda ─┬─► Timer
-                   ├─► Calendar Planner
-                   ├─► Panduan Belajar ──► Artikel (detail panduan)
-                   ├─► Sumber Belajar  ──► Artikel (detail) / sumber eksternal
-                   ├─► Pengaturan ──► Keluar ──► login
-                   └─► Tentang Kami
-```
+![Sitemap Study Space](docs/Sitemap Study Space.png)
 
 ## Design Reference
 
