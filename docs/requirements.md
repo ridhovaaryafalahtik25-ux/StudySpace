@@ -13,12 +13,11 @@ StudySpace adalah website berbasis front-end untuk membantu pelajar dan mahasisw
 2. Login: menyediakan form masuk simulasi pada sisi front-end (prototype), belum terhubung dengan autentikasi.
 3. Beranda: menampilkan profile pengguna, streak, chart pembelajaran, persentase waktu belajar, dan aktivitas terbaru.
 4. Panduan Belajar: menampilkan kartu-kartu panduan belajar dan halaman detail untuk setiap kartu panduan.
-5. Tips Belajar: menampilkan teks langkah-langkah belajar.
-6. Sumber Belajar: menampilkan daftar sumber dengan kategori Artikel, Kursus, dan Jurnal.
-7. Calendar Planner: menampilkan kalender bulanan, pemilihan tanggal, serta fitur tambah dan hapus jadwal.
-8. Timer: menyediakan mode Pomodoro, Short Break, dan Long Break, serta pengaturan durasi.
-9. Tentang Kami: menampilkan pengenalan StudySpace, SDG 12, dan profil tim.
-10. Pengaturan: mengelola nama akun, notifikasi, dan tombol keluar.
+5. Sumber Belajar: menampilkan daftar sumber dengan kategori Artikel, Kursus, dan Jurnal.
+6. Calendar Planner: menampilkan kalender bulanan, pemilihan tanggal, serta fitur tambah dan hapus jadwal.
+7. Timer: menyediakan mode Pomodoro, Short Break, dan Long Break, serta pengaturan durasi.
+8. Tentang Kami: menampilkan pengenalan StudySpace, SDG 12, dan profil tim.
+9. Pengaturan: mengelola nama akun, notifikasi, dan tombol keluar.
 
 ## 4. Kebutuhan Fungsional
 - KF-01: Pengguna dapat berpindah ke halaman yang tersedia melalui navigasi.
@@ -48,7 +47,7 @@ StudySpace adalah website berbasis front-end untuk membantu pelajar dan mahasisw
 - Website belum menggunakan database.
 - Login merupakan simulasi front-end, bukan autentikasi akun sungguhan.
 - Preferensi yang tersedia belum tentu terhubung ke layanan notifikasi atau privasi eksternal.
-- Konten panduan, artikel, dan sumber belajar perlu ditinjau sebelum menjadi materi final.
+- Konten panduan dan sumber belajar perlu ditinjau sebelum menjadi materi final.
 
 ## 7. Di Luar Cakupan
 - To-Do List dan Study Notes sebagai fitur mandiri.
